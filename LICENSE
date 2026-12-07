@@ -1,25 +1,56 @@
-MIT License
-
+GNFS-GPU-Lab — Multi-Scope Licensing
 Copyright (c) 2026 Hakan Cetin
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+To balance strong copyleft protection, upstream compatibility with CADO-NFS,
+and academic integrity matching our IACR Cryptology ePrint Archive submission
+(CC BY-NC-ND 4.0), files in this repository are licensed by directory scope:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+------------------------------------------------------------------------------
+1. Dashboard, Tools & Reproducibility Automation — GNU GPL v3.0 or later
+   SPDX-License-Identifier: GPL-3.0-or-later
+   Scope: `app/`, `scripts/`, `run.py`, `Baslat_GNFS_GPU_Lab.bat`,
+          `phase4_h100/finalize_h100.py`,
+          `phase4_h100/bundle/setup_and_build_h100.sh`,
+          `phase4_h100/bundle/run_phase4_h100_suite.py`
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   This program is free software: you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the Free
+   Software Foundation, either version 3 of the License, or (at your option)
+   any later version.
 
----
-Note: Upstream CADO-NFS / cado-nfs-public (LGPL-2.1+) sources remain unmodified
-in their upstream tree and retain their respective licenses.
+   This program is distributed in the hope that it will be useful, but WITHOUT
+   ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+   FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+   more details: https://www.gnu.org/licenses/gpl-3.0.html
+
+------------------------------------------------------------------------------
+2. CADO-NFS CUDA Companion Kernels (`gpu-ropt`, `glas-gpu-opt`) — GNU LGPL v2.1+
+   SPDX-License-Identifier: LGPL-2.1-or-later
+   Scope: `src/`, `phase4_h100/bundle/polyselect/`, `phase4_h100/bundle/src/`
+
+   These CUDA kernels and CADO-NFS companion integration files are free
+   software; you can redistribute them and/or modify them under the terms of
+   the GNU Lesser General Public License as published by the Free Software
+   Foundation; either version 2.1 of the License, or (at your option) any
+   later version, ensuring direct license compatibility with upstream
+   CADO-NFS and `cado-nfs-public` (`commit b5ca9c4`).
+   Full text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+------------------------------------------------------------------------------
+3. Manuscripts, Essays & Publication Figures — CC BY-NC-ND 4.0
+   SPDX-License-Identifier: CC-BY-NC-ND-4.0
+   Scope: `paper/`, `docs/`, `reports/PAPER_DRAFT.md`, and all generated
+          charts/social cards under `paper/figures/` and `docs/figures/`
+
+   Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+   4.0 International License (matching our IACR Cryptology ePrint Archive
+   submission). You may share the unadapted material with proper attribution
+   for non-commercial purposes; you may not use the material for commercial
+   purposes or distribute modified versions without explicit author permission.
+   Full text: https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+------------------------------------------------------------------------------
+4. Upstream Invariant Note
+   Upstream CADO-NFS and `cognition-research/cado-nfs-public` (`b5ca9c4`)
+   source files remain completely unmodified in their upstream tree and retain
+   their respective original LGPL-2.1+ licenses.

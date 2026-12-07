@@ -1,0 +1,9 @@
+GNU LESSER GENERAL PUBLIC LICENSE v2.1 or later (LGPL-2.1-or-later)
+Copyright (c) 2026 Hakan Cetin
+
+All CUDA kernels and CADO-NFS companion integration files in `src/`
+(`src/gpu_ropt/` and `src/glas_opt/`) are licensed under the GNU Lesser
+General Public License, version 2.1 or (at your option) any later version,
+for full upstream compatibility with CADO-NFS and `cado-nfs-public` (`LGPL-2.1+`).
+
+Full license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html

@@ -26,7 +26,7 @@ Replacing division/mod with 32-bit multiplicative inverse tests (`v * qinv <= (u
 Locking slots on RTX 5060 gives `fill_s = 2.232 + 0.03318 * sweeps` (`R^2 = 0.99497`). Live H100 measurements from `2^24..2^31` peaked at `2^28` (`177.24 ab/s`) and `2^30` (`178.95 ab/s`, 15.9 GB/slot), then dropped to `167.02 ab/s` at `2^31` (30.6 GB/slot) due to `0.85s` pinned allocation and 7% GPU scheduling holes.
 
 - Interactive writeup & figures: `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/`
-- Code & raw H100 JSON/TXT logs (MIT): `https://github.com/hakancet27-dotcom/gnfs-gpu-lab`
+- Code & raw H100 JSON/TXT logs (`GPL-3.0 / LGPL-2.1+`, paper `CC BY-NC-ND 4.0`): `https://github.com/hakancet27-dotcom/gnfs-gpu-lab`
 - Preprint PDF: `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf`
 
 ---
@@ -37,7 +37,7 @@ Locking slots on RTX 5060 gives `fill_s = 2.232 + 0.03318 * sweeps` (`R^2 = 0.99
 
 **Post Body:**
 
-Sharing an open engineering & measurement study on GPU-accelerated GNFS (`cado-nfs-public` `b5ca9c4`, MIT-licensed sibling kernels + raw logs):
+Sharing an open engineering & measurement study on GPU-accelerated GNFS (`cado-nfs-public` `b5ca9c4`, `LGPL-2.1+` / `GPL-3.0` code + `CC BY-NC-ND 4.0` paper & raw logs):
 
 1. **No fake baselines or double-counting:** We separate polynomial quality improvements (e.g., `-60.0%` on RSA-768 `c230` relative to an unoptimized 8-candidate polynomial) from portable algorithmic speedups against mature pipelines, using canonical RSA-240 phase weights (`0.08 / 0.80 / 0.12`, leaving `bwc` `S_la = 1.00`).
 2. **`gpu-ropt` (CUDA 1D root sieving + batched Murphy-E):** Verified `0` mismatch across `231,561` Murphy-E evaluations (`max_rel_err = 5.258e-12`), reaching **1.93x** wall speedup on RTX 5060 (`-t 8`) and **2.18x** on H100 SXM5 (`-t 16`, `159.36s -> 73.15s`).

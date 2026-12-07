@@ -538,8 +538,8 @@ def make_social_card() -> None:
     ax.text(
         88,
         112,
-        "Unmodified stock CADO-NFS & glas-gpu invariants  |  Deterministic parity (sym_diff=0)  |  MIT License",
-        fontsize=12.2,
+        "Unmodified stock CADO-NFS & glas-gpu  |  Parity: sym_diff=0  |  Code: GPL-3.0 / LGPL-2.1+  |  Paper: CC BY-NC-ND 4.0",
+        fontsize=11.4,
         fontweight="semibold",
         color=INK,
     )

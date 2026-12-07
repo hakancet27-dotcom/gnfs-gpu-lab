@@ -207,7 +207,7 @@ Optimistic Model ($s_{\text{reg}}=1.05$) & 1.12 & 1.04 & 0.0800 & 0.8541 & -14.6
 Breaking past the 10\% barrier on Hopper/Blackwell data-center GPUs requires three next-stage fronts highlighted directly by our measurements: (1) replacing Opt~3B's host-synchronized \texttt{d\_mr\_cnt} copyback with device-side kernel launch or fused warp compaction so multi-slot H100 streams retain primality gains; (2) redesigning \texttt{fill\_kernel} buckets and \texttt{GPU-ECM/facul} (currently 75\%--80\% of steady sieve GPU time); and (3) CUDA acceleration of \texttt{gpu-ropt} Stage-1 and $\mathrm{GF}(2)$ Block Wiedemann SpMV (\texttt{bwc}).
 
 \section*{Reproducibility}
-All CUDA sources (\texttt{src/gpu\_ropt/}, \texttt{src/glas\_opt/}), H100 build and benchmark scripts (\texttt{phase4\_h100/bundle/}), and raw verified telemetry reports (\texttt{reports/*.json}, \texttt{reports/*.csv}, \texttt{reports/h100\_gpu\_stage\_stats.txt}) are published openly at \url{https://github.com/hakancet27-dotcom/gnfs-gpu-lab} under the MIT License (with upstream LGPL-2.1+ CADO-NFS files unaltered).
+All CUDA sources (\texttt{src/gpu\_ropt/}, \texttt{src/glas\_opt/}), H100 build and benchmark scripts (\texttt{phase4\_h100/bundle/}), and raw verified telemetry reports (\texttt{reports/*.json}, \texttt{reports/*.csv}, \texttt{reports/h100\_gpu\_stage\_stats.txt}) are published openly at \url{https://github.com/hakancet27-dotcom/gnfs-gpu-lab} under GPL-3.0 / LGPL-2.1+ (CADO companion kernels), with this manuscript and figures licensed under CC BY-NC-ND~4.0 (upstream LGPL-2.1+ CADO-NFS files unaltered).
 
 \bibliographystyle{plain}
 \bibliography{references}

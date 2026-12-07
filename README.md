@@ -116,4 +116,12 @@ python run.py
 
 ## License
 
-Project code, research scripts, figures, and documentation in this repository are released under the **MIT License** ([LICENSE](LICENSE)). Upstream CADO-NFS / `cado-nfs-public` components (LGPL-2.1+) remain unmodified in their upstream tree under their respective licenses.
+GNFS-GPU-Lab uses a multi-scope license structure ([LICENSE](LICENSE)) to combine strong copyleft protection for tools, direct upstream compatibility with CADO-NFS (`LGPL-2.1+`) for CUDA kernels, and academic protection matching our IACR ePrint submission (`CC BY-NC-ND 4.0`):
+
+| Scope | Paths | License |
+| :--- | :--- | :--- |
+| **CUDA Kernels (`gpu-ropt`, `glas-gpu-opt`)** | `src/`, `phase4_h100/bundle/{polyselect,src}/` | **LGPL-2.1-or-later** ([src/LICENSE](src/LICENSE)) |
+| **Dashboard, Lab Tools & Scripts** | `app/`, `scripts/`, `run.py`, `phase4_h100/*.{py,sh}` | **GPL-3.0-or-later** ([LICENSE](LICENSE)) |
+| **Manuscripts, Web Essay & Figures** | `paper/`, `docs/`, `reports/PAPER_DRAFT.md` | **CC BY-NC-ND 4.0** ([paper/LICENSE](paper/LICENSE)) |
+
+Upstream CADO-NFS / `cado-nfs-public` (`commit b5ca9c4`, `LGPL-2.1+`) files remain completely unmodified in their upstream tree under their original licenses.

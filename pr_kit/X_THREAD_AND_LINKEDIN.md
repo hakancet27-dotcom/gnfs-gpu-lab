@@ -30,7 +30,7 @@ What *didn't* transfer naively: 8-slot H100 stream concurrency masks short `resi
 With strict no-double-counting Amdahl accounting: **-9.3%** consumer GPU gain vs **-5.2%** (`1.055x`) verified on H100 `c210/RSA-240`. (4/5)
 
 ### Tweet 5
-Everything is open under MIT (leaving upstream `cado-nfs-public` unmodified): CUDA sources, H100 reproducibility bundle, raw JSON/TXT logs, interactive FastAPI lab console, and our 6-page preprint PDF.
+Everything is open (`GPL-3.0 / LGPL-2.1+` code & `CC BY-NC-ND 4.0` paper, leaving upstream `cado-nfs-public` unmodified): CUDA sources, H100 reproducibility bundle, raw JSON/TXT logs, interactive FastAPI lab console, and our 6-page preprint PDF.
 
 Repo: https://github.com/hakancet27-dotcom/gnfs-gpu-lab
 Writeup: https://hakancet27-dotcom.github.io/gnfs-gpu-lab/
