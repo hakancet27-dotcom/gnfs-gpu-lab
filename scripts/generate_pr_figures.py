@@ -391,7 +391,7 @@ def make_fig4_rsa768_cost_ladder(exp3: dict, cap: dict, h100: dict) -> None:
         "Stock poly\n+ Stock regime",
         "Stock poly\n+ lpb33/34 + rw16",
         "c210_best_new\n(52-cand ropt)",
-        "c210_best_3x\n+ Opt 3B/3A (5060)",
+        "c210_best_3x\n+ lpb33/34 + rw16",
         "c210_best_3x\n+ Opt 3 (H100)",
     ]
     c210_vals = [318.40, 267.20, 238.80, 177.85, c210_h100_days]

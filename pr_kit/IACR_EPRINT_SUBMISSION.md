@@ -14,7 +14,7 @@ Submit at: `https://eprint.iacr.org/submit`
   `Implementation` *(Primary)* — optionally cross-note `Public-key cryptography / Number theory`
 
 - **Keywords:**
-  `GNFS, integer factorization, CADO-NFS, CUDA, GPU acceleration, polynomial selection, root sieving, RSA-768, RSA-240, H100`
+  `GNFS, integer factorization, CADO-NFS, CUDA, polynomial selection, root sieving, RSA-768, RSA-240, H100`
 
 - **Plain-Text Abstract (Paste into ePrint Abstract box):**
 

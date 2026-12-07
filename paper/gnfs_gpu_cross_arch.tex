@@ -57,7 +57,7 @@ Opt-in / Reserved SMEM / Block & 101,376\,B / 1,024\,B & 232,448\,B / 1,024\,B \
 \texttt{region\_kernel} (76,528\,B) Occupancy & 1 block/SM (66.7\% thr) & 2 blocks/SM (100\% thr) \\
 L2 Cache Size & 32\,MiB & 50\,MiB \\
 Memory Interface \& Capacity & 128-bit GDDR7 (7.96\,GiB) & 5120-bit HBM3 (79.18\,GiB) \\
-Host CPU (Benchmark Node) & Laptop Xeon/Core (\texttt{-t 8}) & 26 vCPU, 221.2\,GiB RAM (\texttt{-t 16}) \\
+Host CPU (Benchmark Node) & 8-thread Laptop CPU (\texttt{-t 8}) & 26 vCPU, 221.2\,GiB RAM (\texttt{-t 16}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -207,7 +207,7 @@ Optimistic Model ($s_{\text{reg}}=1.05$) & 1.12 & 1.04 & 0.0800 & 0.8541 & -14.6
 Breaking past the 10\% barrier on Hopper/Blackwell data-center GPUs requires three next-stage fronts highlighted directly by our measurements: (1) replacing Opt~3B's host-synchronized \texttt{d\_mr\_cnt} copyback with device-side kernel launch or fused warp compaction so multi-slot H100 streams retain primality gains; (2) redesigning \texttt{fill\_kernel} buckets and \texttt{GPU-ECM/facul} (currently 75\%--80\% of steady sieve GPU time); and (3) CUDA acceleration of \texttt{gpu-ropt} Stage-1 and $\mathrm{GF}(2)$ Block Wiedemann SpMV (\texttt{bwc}).
 
 \section*{Reproducibility}
-All CUDA sources (\texttt{src/gpu\_ropt/}, \texttt{src/glas\_opt/}), H100 build and benchmark scripts (\texttt{phase4\_h100/bundle/}), and raw verified telemetry reports (\texttt{reports/*.json}, \texttt{reports/*.csv}, \texttt{reports/h100\_gpu\_stage\_stats.txt}) are published alongside this manuscript under the MIT License (with upstream LGPL-2.1+ CADO-NFS files unaltered).
+All CUDA sources (\texttt{src/gpu\_ropt/}, \texttt{src/glas\_opt/}), H100 build and benchmark scripts (\texttt{phase4\_h100/bundle/}), and raw verified telemetry reports (\texttt{reports/*.json}, \texttt{reports/*.csv}, \texttt{reports/h100\_gpu\_stage\_stats.txt}) are published openly at \url{https://github.com/hakancet27-dotcom/gnfs-gpu-lab} under the MIT License (with upstream LGPL-2.1+ CADO-NFS files unaltered).
 
 \bibliographystyle{plain}
 \bibliography{references}
