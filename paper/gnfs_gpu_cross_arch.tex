@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+
+\title{\textbf{Architecture-Independent GNFS Acceleration from Consumer GPUs to H100 SXM5: 1D Root Sieving, Separated Primality Filtering, Chunk Scaling, and Honest Amdahl Bounds}}
+
+\author{
+  Hakan Cetin \\
+  \small Independent Systems \& Cryptography Researcher \\
+  \small \texttt{hakn.cetinn@gmail.com}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The General Number Field Sieve (GNFS) remains the asymptotically fastest known classical algorithm for factoring large RSA moduli, dominated sequentially by polynomial selection, special-$q$ lattice sieving, and sparse $\mathrm{GF}(2)$ Block Wiedemann linear algebra. Prior to renting expensive multi-GPU cloud clusters, a fundamental systems question arises: how much genuine, architecture-portable performance can be engineered on a single memory-constrained consumer GPU (NVIDIA RTX 5060 Laptop GPU, 8\,GB GDDR7, \texttt{sm\_120}, 26\,SM), and how cleanly does each optimization transfer to data-center Hopper hardware (NVIDIA H100 80\,GB HBM3 SXM5, \texttt{sm\_90}, 132\,SM)?
+
+Built as unmodified side-by-side binaries atop \texttt{cado-nfs-public} (\texttt{b5ca9c4}), we introduce \textbf{\texttt{gpu-ropt}} (CUDA 1D root sieving plus batched \texttt{alpha} and Dickman-$\rho$ Murphy-$E$ evaluation) and \textbf{\texttt{glas-gpu-opt}} (Opt~3A: shared-memory 32-bit \texttt{qinv} inverse resieving; Opt~3B: VRAM-compacted \texttt{d\_mr64/96/128} zero-divergence primality queues). Across RTX 5060 and live H100 SXM5 verification (\$3.60 total cloud cost, zero overflows throughout), we demonstrate: (1) \texttt{gpu-ropt} maintains zero mismatches over 57,366 Murphy-$E$ evaluations on RTX 5060 (\texttt{max\_rel\_err} $= 1.873\times 10^{-12}$) and 231,561 evaluations on H100 (\texttt{max\_rel\_err} $= 5.258\times 10^{-12}$), achieving \textbf{1.93$\times$} wall speedup on RTX 5060 (\texttt{-t 8}) and \textbf{2.18$\times$} on H100 (\texttt{-t 16}, \texttt{159.36\,s $\rightarrow$ 73.15\,s}); (2) under deterministic parity (\texttt{sym\_diff} $= 0$ on both \texttt{sm\_120} and \texttt{sm\_90}), \texttt{glas-gpu-opt} lifts steady throughput by \textbf{+7.88\%--14.63\%} on RTX 5060 (contributing to a \textbf{-60.0\%} combined RSA-768 cost reduction alongside polynomial quality) and transfers positively to H100 on \texttt{c210} (\textbf{+5.25\%}, 165.23\,ab/s) and official \textbf{RSA-240} (\textbf{+2.72\%}, 32.35\,ab/s); (3) H100 scales \textbf{RSA-768} to \textbf{49.96\,ab/s} (\textbf{521.8 H100-days}, \textbf{11.2$\times$} vs.\ RTX 5060) and reaches \textbf{24.64\,ab/s (+18.12\%)} on official \textbf{RSA-250} with host primality offloading (\texttt{GLAS\_FLT\_HOST\_MR=1}); and (4) slot-locked chunk sweeps expose a linear $1/\text{chunk}$ fill law ($R^2 = 0.99497$) peaking at \texttt{2\^{}28--2\^{}30} on H100, while 8-slot H100 concurrency hides short kernel wins and exposes host synchronization overhead in Opt~3B. Combining these facts without double-counting yields an honest Amdahl end-to-end gain of \textbf{4.6\%--9.3\%} on consumer GPUs and \textbf{2.2\%--5.2\%} on H100.
+\end{abstract}
+
+\section{Introduction}
+Large integer factorization milestones---including RSA-768~\cite{kleinjung2010rsa768}, RSA-240~\cite{boudot2020rsa240}, and RSA-250~\cite{boudot2020rsa250}---rely on careful balance across the three dominant phases of GNFS: (i) selecting an algebraic/rational polynomial pair $(f,g)$ with high Murphy-$E$ yield~\cite{murphy1999thesis,bai2016ropt}, (ii) lattice sieving millions of special-$q$ sublattices using GPU engines such as \texttt{glas-gpu}~\cite{glasgpu}, and (iii) solving the resulting sparse $\mathrm{GF}(2)$ linear system with Block Wiedemann (\texttt{bwc}).
+
+A recurring pitfall in systems cryptography is either tuning exclusively on expensive multi-GPU clusters without algorithmic discipline, or overfitting micro-kernels to a single GPU's cache/register topology so that gains vanish when moving to data-center hardware. Even worse, end-to-end claims frequently conflate improvements over a weak polynomial baseline with portable gains against a mature production baseline, or double-count polynomial selection speedups as both wall-time reductions and sieve-yield increases.
+
+This paper reports an end-to-end methodology developed first under the strict memory and shared-memory ceiling of an 8\,GB RTX 5060 Laptop GPU (\texttt{sm\_120}) and then compiled and verified live on an NVIDIA H100 80\,GB SXM5 node (\texttt{sm\_90}) across \texttt{c210}, \texttt{c230} (RSA-768), official \texttt{RSA-240} (795-bit), and official \texttt{RSA-250} (829-bit). We preserve complete invariance of stock \texttt{cado-nfs} and \texttt{glas-gpu} sources and explicitly report both what scaled and what regressed under high stream concurrency on H100.
+
+\section{Experimental Setup, Architectures, and Parity Protocol}
+
+\begin{table}[h!]
+\centering
+\caption{Hardware comparison queried via \texttt{cudaGetDeviceProperties} / \texttt{cudaDeviceGetAttribute}.}
+\label{tab:hardware}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Architectural Property & RTX 5060 Laptop (\texttt{sm\_120}) & H100 80\,GB HBM3 SXM5 (\texttt{sm\_90}) \\
+\midrule
+Streaming Multiprocessors (SM) & 26 SM & 132 SM \\
+Max Threads / SM & 1,536 & 2,048 \\
+Shared Memory / SM (SMEM) & 102,400\,B (100\,KB/SM) & 233,472\,B ($\approx$228\,KB/SM) \\
+Opt-in / Reserved SMEM / Block & 101,376\,B / 1,024\,B & 232,448\,B / 1,024\,B \\
+\texttt{region\_kernel} (76,528\,B) Occupancy & 1 block/SM (66.7\% thr) & 2 blocks/SM (100\% thr) \\
+L2 Cache Size & 32\,MiB & 50\,MiB \\
+Memory Interface \& Capacity & 128-bit GDDR7 (7.96\,GiB) & 5120-bit HBM3 (79.18\,GiB) \\
+Host CPU (Benchmark Node) & Laptop Xeon/Core (\texttt{-t 8}) & 26 vCPU, 221.2\,GiB RAM (\texttt{-t 16}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experimental Invariants}
+\begin{enumerate}
+  \item \textbf{Untouched Baselines:} Upstream \texttt{cado-nfs-public} (\texttt{b5ca9c4}) and stock \texttt{glas-gpu} sources remain unaltered; all optimizations compile into sibling executables \texttt{gpu-ropt} and \texttt{glas-gpu-opt}.
+  \item \textbf{Parity Gates:} For \texttt{gpu-ropt}, \texttt{GPU\_ROPT\_VERIFY=1} checks every 1D sieve block for exact score equality and validates every Murphy-$E$ evaluation against stock CPU \texttt{polyselect\_ropt}. For \texttt{glas-gpu-opt}, deterministic parity sets \texttt{GLAS\_COFAC\_ADAPT=0 -ncurves0 0 -ncurves1 0} to freeze adaptive routing and verifies symmetric relation difference $\text{sym\_diff} = 0$ and cofactor count equality $\text{cof\_diff} = (0,0)$.
+  \item \textbf{Thermal Interleaving:} Multi-configuration comparisons on RTX 5060 and long H100 rungs use interleaved forward/reverse passes ($A \rightarrow B \rightarrow C \rightarrow D$, $D \rightarrow C \rightarrow B \rightarrow A$) across held-out $Q$-blocks (\texttt{low/mid/high}, 45q or 49q). Note that \texttt{ncu} hardware counters were unavailable on both platforms (VBS/HVCI BSOD risk locally; no \texttt{ncu} binary in the Lambda Stack 24.04 image), so analysis relies on stage instrumentation (\texttt{GLAS\_GPU\_STATS=1}) and wall/steady timing.
+\end{enumerate}
+
+\section{VRAM Ladder, Regime Failure Modes, and Pool Saturation (Phases 0--1)}
+Across an empirical 8\,GB VRAM ladder (\texttt{c150}--\texttt{c240}), 15/17 rungs through \texttt{c230} (RSA-768) passed with zero overflows (\texttt{c190} GPU \texttt{2.796\,ab/s} vs.\ multi-core CPU \texttt{las} \texttt{0.210\,ab/s}, a \textbf{13.30$\times$} GPU speedup), until \texttt{c240} reached the physical budget wall (\texttt{slot\_need = 5.00\,GB > 3.21\,GB}). Two regime failure modes masquerading as hardware limits were isolated:
+\begin{itemize}
+  \item \textbf{Candidate Flood (\texttt{c195}):} Stock $\lambda_0 = 2.96$ produced 2.53\,M survivors per special-$q$, overflowing host cofactorization buffers (\texttt{overflow = 9}, 157\,s). Tightening to $\lambda_0 = 2.44$ eliminated all overflows (2.91\,s steady) and reduced cost from 102.4 to 71.4\,GPU-days (\textbf{-30.3\%}).
+  \item \textbf{Forced Chunk Collapse (\texttt{c210}):} Over-shrinking factor base \texttt{lim1} from 380\,M to 260\,M pushed \texttt{glas-gpu}'s planner from 1-slot \texttt{chunk 2\^{}28} to 6-slot \texttt{chunk 2\^{}23}, collapsing throughput by \textbf{3.8$\times$} (\texttt{100.7 $\rightarrow$ 27.2\,ab/s}).
+\end{itemize}
+Expanding the \texttt{gps1} \texttt{c210} candidate pool to 458 polynomials revealed sharp diminishing returns in $E'$: \textbf{+18.58\%} ($1\times\rightarrow 2\times$), \textbf{+4.23\%} ($2\times\rightarrow 3.87\times$), \textbf{+3.13\%} ($3.87\times\rightarrow 5\times$), and only \textbf{+0.55\%} ($5\times\rightarrow 458$, plateau $E' = 4.493\times 10^{-9}$). Pairing \texttt{c210\_best\_3x.poly} ($E' = 4.333\times 10^{-9}$) with \texttt{lpb=(33,34)} and \texttt{GLAS\_FILL\_ROW\_WINDOW=16} (\texttt{rw16}) cut projected \texttt{c210} cost from 318.40 to 177.85\,GPU-days (\textbf{-44.1\%}).
+
+\section{\texttt{gpu-ropt}: 1D CUDA Root Sieving and Batched Murphy-$E$ (Phase 2)}
+Instrumenting CADO-NFS \texttt{polyselect\_ropt} (\texttt{ropt\_stage2\_prof.cpp}) on degree-6 \texttt{c210} polynomials established three structural facts: (i) root sieving in Stage-2 and Tuning is strictly 1D along the $j$-axis (\texttt{max\_len\_A = 1}, \texttt{max\_len\_B = 8,388,609}), enabling entire lattice sub-blocks to fit in 33.8\,KB of SMEM; (ii) Tuning accounts for \textbf{87.7\%} of combined Stage-2+Tuning runtime (Murphy-$E$ alone \textbf{33.1\%}); and (iii) checking $\gcd(f,f') \bmod p$ across all 303 primes $p \le 2000$ in 60,600 trials showed only \textbf{1.97\%} are ramified.
+
+In \texttt{gpu-ropt}, \texttt{gpu\_ropt\_sieve.cu} executes the 1D root sieve on GPU (\textbf{14.98$\times$--16.35$\times$} Stage-2 speedup), while \texttt{gpu\_ropt\_murphy.cu} evaluates all non-ramified primes and Dickman-$\rho$ integrations in batched GPU kernels, routing solely the 1.97\% ramified primes to CPU Hanrot integration. Parity and wall-time results across RTX 5060 and H100 are summarized in Table~\ref{tab:ropt} and Figure~\ref{fig:ropt}.
+
+\begin{table}[h!]
+\centering
+\caption{\texttt{gpu-ropt} verification and 8-polynomial ablation (\texttt{true\_best\_0\_8.polys}, \texttt{c210}).}
+\label{tab:ropt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Benchmark Run & CPU Wall (s) & Full GPU Wall (s) & Wall Speedup & Parity / Notes \\
+\midrule
+RTX 5060 (\texttt{-t 8}, \texttt{-ropteffort 1}) & 118.31 & 63.64 & \textbf{1.86$\times$} & Stage-2: 112.49 $\rightarrow$ 7.51\,s (\textbf{14.98$\times$}) \\
+RTX 5060 (\texttt{-t 8}, \texttt{-ropteffort 3}) & 180.29 & 93.37 & \textbf{1.93$\times$} & Stage-2: 133.24 $\rightarrow$ 8.15\,s (\textbf{16.35$\times$}) \\
+RTX 5060 (60\,s race, 52 cands) & 0 polys & 6 polys & $\infty$ (wall cap) & CPU blocked by OpenMP; GPU $E' = 3.425\times 10^{-9}$ \\
+H100 SXM5 (\texttt{-t 16}, \texttt{e1}, \texttt{VERIFY=1}) & 109.86 & 67.20 & \textbf{1.63$\times$} & 231,561 Murphy-$E$ evals, \texttt{rel\_err=5.258e-12} \\
+\textbf{H100 SXM5 (\texttt{-t 16}, \texttt{-ropteffort 3})} & \textbf{159.36} & \textbf{73.15} & \textbf{2.18$\times$} & Exact \texttt{MurphyE = 2.214e-09} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_ropt_speedup.pdf}
+\caption{\texttt{gpu-ropt} cross-architecture wall-time ablation against 8-thread laptop CPU and 16-thread H100 host CPU.}
+\label{fig:ropt}
+\end{figure}
+
+Remaining \texttt{ropt} runtime now shifts 93\% to CPU Stage-1 (45.4\%--48.9\%) and CPU Tuning (46.2\%--48.0\%), identifying GPU Stage-1 offloading as the next high-leverage target.
+
+\section{\texttt{glas-gpu-opt}: Opt 3A/3B Kernels and Chunk Scaling Law (Phase 3)}
+Within \texttt{src/glas\_opt/sieve\_core\_gpu\_opt.cu}, two GPU lattice-sieving kernels are redesigned without touching stock code:
+\begin{itemize}
+  \item \textbf{Opt 3A (\texttt{resieve\_small\_kernel}):} Replaces division/modulo in inverse resieving for odd primes $q \ge 3$ ($v_{\max} \le 2^{32}-1$) with pre-folded base addresses $\text{base} = (n_r j_0 + \text{pad}) \bmod q$, shared-memory row lookup $s_j[k] = x \gg \log I$, and an exact 32-bit multiplicative inverse divisibility check:
+  \[
+    v \cdot q^{-1} \bmod 2^{32} \le \left\lfloor \frac{M}{2^{32}} \right\rfloor \quad \text{(accelerates \texttt{resieve\_s} by } 1.50\times\text{--}2.53\times\text{)}.
+  \]
+  \item \textbf{Opt 3B (\texttt{filter\_kernel} + Split \texttt{filter\_prime}):} Replaces host-pinned round-trips by compacting candidate records into three VRAM queues stratified by bit-width: \texttt{d\_mr64} ($< 2^{63}$), \texttt{d\_mr96} ($[2^{63}, 2^{96})$), and \texttt{d\_mr128} ($\ge 2^{96}$), dispatched to zero-divergence 128-thread primality kernels with compact idempotent \texttt{FMETA\_REJECT} writes (\texttt{filter\_s} accelerated by $1.5\times$--$2.4\times$).
+\end{itemize}
+
+\subsection{Slot-Locked $1/\text{chunk}$ Law}
+Isolating chunk size under \texttt{GLAS\_GPU\_SLOTS=1} on RTX 5060 (\texttt{c210\_lpb33\_34 low 17q}) across \texttt{2\^{}28} (8 sweeps, \texttt{fill\_s = 1.95\,s}), \texttt{2\^{}26} (32 sweeps, 3.26\,s), \texttt{2\^{}24} (128 sweeps, 7.24\,s), and \texttt{2\^{}22} (512 sweeps, 19.04\,s) while \texttt{region\_s} remains invariant ($\sim$1.98\,s) yields an ordinary least-squares fit:
+\[
+  \text{fill\_s} = 2.2321 + 0.03318 \times \text{sweeps}, \qquad R^2 = 0.994972.
+\]
+Additionally, an exhaustive sweep of 15 built-in \texttt{GLAS\_FILL\_*} and \texttt{GLAS\_BUCKET\_SLAB} environment knobs failed to yield $\ge 2\%$ sustained gain above \texttt{rw16} (+1.77\% peak), confirming the fill scheduler is on a configuration plateau without kernel redesign. On \texttt{c230} (RSA-768, 45q), replacing the raw 8-candidate stock polynomial with \texttt{gps1 + gpu-ropt} \texttt{c230\_best.poly} ($E' = 2.1530\times 10^{-11}$, +78.68\%) plus \texttt{glas-gpu-opt} (\texttt{opt\_hmr1}) reduced RTX 5060 cost from 14,556.8 to 5,826.5\,GPU-days (\textbf{-60.0\%}, \textbf{2.50$\times$}).
+
+\section{Live Cloud H100 SXM5 Verification and Cross-Architecture Analysis (Phase 4)}
+
+Compiling and executing the full reproducibility bundle (\texttt{phase4\_h100/bundle/}) on a live Lambda Cloud NVIDIA H100 SXM5 node consumed $\sim$45\,min (\$3.60 total). Deterministic parity on \texttt{sm\_90} passed cleanly (\texttt{stock = 89}, \texttt{opt = 89}, \texttt{sym\_diff = 0}, \texttt{0 overflow}). Figure~\ref{fig:cross} and Table~\ref{tab:h100} report all cross-architecture benchmarks.
+
+\begin{table}[h!]
+\centering
+\caption{Multi-rung sieving comparison across RTX 5060 (\texttt{sm\_120}) and H100 SXM5 (\texttt{sm\_90}), zero overflows throughout.}
+\label{tab:h100}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Workload & \texttt{stock\_hmr0} & \texttt{stock\_hmr1} & \texttt{opt\_hmr0} & \texttt{opt\_hmr1} \\
+\midrule
+\texttt{c195\_6slot} (5060, 49q) & 67.75\,ab/s & 73.17 (+7.99\%) & 71.36 (+5.33\%) & \textbf{75.28 (+11.11\%)} \\
+\texttt{c210\_lpb33\_34} (5060, 49q) & 64.07\,ab/s & 67.56 (+5.44\%) & 67.42 (+5.23\%) & \textbf{69.12 (+7.88\%)} \\
+\texttt{c210\_best\_3x} (H100, 45q) & 156.99\,ab/s & 158.42 (+0.91\%) & 159.85 (+1.82\%) & \textbf{165.23 (+5.25\%)} \\
+\texttt{c230\_best} RSA-768 (5060, 45q) & 3.904\,ab/s & — & 4.096 (+4.9\%) & \textbf{4.475 (+14.6\%)} \\
+\texttt{c230\_best} RSA-768 (H100 8-slot, 45q) & \textbf{49.96\,ab/s} & 48.07 (-3.79\%) & 49.31 (-1.30\%) & 48.81 (-2.30\%) \\
+Official \textbf{RSA-240} (H100 6-slot, 10q) & 31.49\,ab/s & 31.73 (+0.77\%) & \textbf{32.35 (+2.72\%)} & 32.17 (+2.16\%) \\
+Official \textbf{RSA-250} (H100 6-slot, 11q) & 20.86\,ab/s & \textbf{24.64 (+18.12\%)} & 20.01 (-4.07\%) & \textbf{24.44 (+17.19\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_cross_arch_sieving.pdf}
+\caption{Honest cross-architecture comparison of relative kernel gain vs.\ \texttt{stock\_hmr0} (left) and absolute steady throughput scaling (right).}
+\label{fig:cross}
+\end{figure}
+
+\subsection{Why Multi-Slot H100 Concurrency Changed Opt~3 Behavior}
+Stage telemetry (\texttt{h100\_gpu\_stage\_stats.txt}) reveals why Opt~3 gains compressed from +7.88\%/+14.6\% on 1-slot RTX 5060 to +5.25\% on \texttt{c210}, +2.72\% on \texttt{RSA-240}, and -1.30\%/-4.07\% on 8-slot \texttt{c230} and 6-slot \texttt{RSA-250}. Under 6--8 concurrent CUDA streams on 132\,SMs, short \texttt{resieve} and \texttt{filter} kernels overlap behind concurrent \texttt{fill} (1.55--1.73\,s) and \texttt{region} (0.55\,s) streams, so kernel-time savings are partially masked while Opt~3B's additional \texttt{d\_mr\_cnt} host copyback introduces stream synchronization overhead. Conversely, on \texttt{RSA-250} (\texttt{low 3q}), enabling \texttt{GLAS\_FLT\_HOST\_MR=1} offloads heavy device primality checks (\texttt{filter 0.72\,s $\rightarrow$ 0.24\,s}, 3.0$\times$), cutting wall time from 18.16\,s to 10.59\,s and boosting steady throughput by \textbf{+18.12\%}.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_chunk_sweet_spot.pdf}
+\caption{Left: RTX 5060 slot-locked $1/\text{chunk}$ linear sweep penalty ($R^2 = 0.995$). Right: Live H100 \texttt{2\^{}24..2\^{}31} measurements revealing the \texttt{2\^{}28--2\^{}30} practical peak.}
+\label{fig:chunk}
+\end{figure}
+
+Testing \texttt{GLAS\_GPU\_SLOTS=1} live across \texttt{2\^{}24..2\^{}31} on H100 (Figure~\ref{fig:chunk}) empirically locates the throughput peak at \textbf{\texttt{2\^{}28} (177.24\,ab/s)} and \textbf{\texttt{2\^{}30} (178.95\,ab/s)}. Extending to single-sweep \texttt{2\^{}31} (30.64\,GB/slot) drops throughput to 167.02\,ab/s due to 0.85\,s pinned-memory startup overhead and 7.01\% GPU scheduling holes (\texttt{fill} ticks up from 0.84\,s at \texttt{2\^{}28} to 0.90\,s at \texttt{2\^{}31}). Figure~\ref{fig:ladder} summarizes the cumulative cost ladder on \texttt{c210} and \texttt{RSA-768}.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_rsa768_cost_ladder.pdf}
+\caption{End-to-end cost reduction progression on \texttt{c210} and \texttt{RSA-768} separating polynomial/kernel improvements from H100 hardware scaling.}
+\label{fig:ladder}
+\end{figure}
+
+\section{Honest Amdahl Portability Model and Future Work}
+Using canonical RSA-240 phase weights ($w_{\text{poly}} = 0.08$, $w_{\text{sieve}} = 0.80$, $w_{\text{la}} = 0.12$~\cite{boudot2020rsa240}) with linear algebra untouched ($S_{\text{la}} = 1.00$):
+\[
+  T_{\text{new}} = \frac{w_{\text{poly}}}{S_{\text{poly}}} + \frac{w_{\text{sieve}}}{s_{\text{opt3}} \cdot s_E \cdot s_{\text{reg}}} + \frac{w_{\text{la}}}{S_{\text{la}}}, \qquad \text{Speedup} = \frac{1}{T_{\text{new}}}.
+\]
+To avoid double-counting, \texttt{gpu-ropt} either buys extra $s_E \in [1.01, 1.04]$ within fixed $T_{\text{poly}} = 0.08$, or reduces $T_{\text{poly}}$ with $s_E = 1.00$. Under this disciplined accounting (Figure~\ref{fig:amdahl}, Table~\ref{tab:amdahl}), the RTX 5060 regime delivers \textbf{-9.3\% (1.103$\times$)} expected end-to-end cost, while live H100 verification establishes \textbf{-5.2\% (1.055$\times$)} on \texttt{c210/RSA-240} and \textbf{$\sim$2.2\%--4.5\%} (primarily from \texttt{gpu-ropt}) on 8-slot \texttt{c230/RSA-250}.
+
+\begin{table}[h!]
+\centering
+\caption{Amdahl end-to-end sensitivity analysis ($w_{\text{poly}}=0.08, w_{\text{sieve}}=0.80, w_{\text{la}}=0.12$).}
+\label{tab:amdahl}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Scenario & $s_{\text{opt3}}$ & $s_E$ & $T_{\text{poly}}$ & $T_{\text{new}}$ & Cost Delta & Speedup \\
+\midrule
+Conservative Model & 1.05 & 1.01 & 0.0800 & 0.9544 & -4.6\% & 1.048$\times$ \\
+\textbf{Measured H100 (\texttt{c210}, \texttt{opt\_hmr1+ropt})} & \textbf{1.0525} & \textbf{1.00} & \textbf{0.0680} & \textbf{0.9481} & \textbf{-5.2\%} & \textbf{1.055$\times$} \\
+Expected RTX 5060 Model & 1.11 & 1.02 & 0.0800 & 0.9066 & -9.3\% & 1.103$\times$ \\
+Optimistic Model ($s_{\text{reg}}=1.05$) & 1.12 & 1.04 & 0.0800 & 0.8541 & -14.6\% & 1.171$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_amdahl_model.pdf}
+\caption{Normalized end-to-end GNFS wall time breakdown highlighting the untouched 12\% linear algebra share.}
+\label{fig:amdahl}
+\end{figure}
+
+Breaking past the 10\% barrier on Hopper/Blackwell data-center GPUs requires three next-stage fronts highlighted directly by our measurements: (1) replacing Opt~3B's host-synchronized \texttt{d\_mr\_cnt} copyback with device-side kernel launch or fused warp compaction so multi-slot H100 streams retain primality gains; (2) redesigning \texttt{fill\_kernel} buckets and \texttt{GPU-ECM/facul} (currently 75\%--80\% of steady sieve GPU time); and (3) CUDA acceleration of \texttt{gpu-ropt} Stage-1 and $\mathrm{GF}(2)$ Block Wiedemann SpMV (\texttt{bwc}).
+
+\section*{Reproducibility}
+All CUDA sources (\texttt{src/gpu\_ropt/}, \texttt{src/glas\_opt/}), H100 build and benchmark scripts (\texttt{phase4\_h100/bundle/}), and raw verified telemetry reports (\texttt{reports/*.json}, \texttt{reports/*.csv}, \texttt{reports/h100\_gpu\_stage\_stats.txt}) are published alongside this manuscript under the MIT License (with upstream LGPL-2.1+ CADO-NFS files unaltered).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark light;
+
+  /* Raw palette primitives */
+  --raw-canvas-dark: #0b0f14;
+  --raw-panel-dark: #11161e;
+  --raw-recessed-dark: #171e28;
+  --raw-elevated-dark: #1d2633;
+  --raw-ink-dark: #e8eef5;
+  --raw-muted-dark: #93a3b8;
+  --raw-border-dark: #253041;
+  --raw-gpu-dark: #38bdf8;
+  --raw-on-gpu-dark: #06141f;
+  --raw-cpu-dark: #f59e0b;
+  --raw-pass-dark: #34d399;
+  --raw-fail-dark: #f87171;
+  --raw-warn-dark: #fbbf24;
+
+  --raw-canvas-light: #f4f6f9;
+  --raw-panel-light: #ffffff;
+  --raw-recessed-light: #eaeef3;
+  --raw-elevated-light: #dfe5ed;
+  --raw-ink-light: #0f1722;
+  --raw-muted-light: #4a576a;
+  --raw-border-light: #cfd7e3;
+  --raw-gpu-light: #0284c7;
+  --raw-on-gpu-light: #ffffff;
+  --raw-cpu-light: #b45309;
+  --raw-pass-light: #047857;
+  --raw-fail-light: #dc2626;
+  --raw-warn-light: #b45309;
+
+  /* Semantic tokens with light-dark() + fallback */
+  --bg-canvas: var(--raw-canvas-dark);
+  --bg-panel: var(--raw-panel-dark);
+  --bg-recessed: var(--raw-recessed-dark);
+  --bg-elevated: var(--raw-elevated-dark);
+  --ink-primary: var(--raw-ink-dark);
+  --ink-secondary: var(--raw-muted-dark);
+  --border-hairline: var(--raw-border-dark);
+  --accent-gpu: var(--raw-gpu-dark);
+  --on-accent-gpu: var(--raw-on-gpu-dark);
+  --accent-cpu: var(--raw-cpu-dark);
+  --status-pass: var(--raw-pass-dark);
+  --status-fail: var(--raw-fail-dark);
+  --status-warn: var(--raw-warn-dark);
+  --scrollbar-track: #11161e;
+  --scrollbar-thumb: #3b4b63;
+
+  --font-sans: "IBM Plex Sans", "Fira Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  accent-color: var(--accent-gpu);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg-canvas: var(--raw-canvas-light);
+    --bg-panel: var(--raw-panel-light);
+    --bg-recessed: var(--raw-recessed-light);
+    --bg-elevated: var(--raw-elevated-light);
+    --ink-primary: var(--raw-ink-light);
+    --ink-secondary: var(--raw-muted-light);
+    --border-hairline: var(--raw-border-light);
+    --accent-gpu: var(--raw-gpu-light);
+    --on-accent-gpu: var(--raw-on-gpu-light);
+    --accent-cpu: var(--raw-cpu-light);
+    --status-pass: var(--raw-pass-light);
+    --status-fail: var(--raw-fail-light);
+    --status-warn: var(--raw-warn-light);
+    --scrollbar-track: #eaeef3;
+    --scrollbar-thumb: #8896ab;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: var(--raw-canvas-light);
+  --bg-panel: var(--raw-panel-light);
+  --bg-recessed: var(--raw-recessed-light);
+  --bg-elevated: var(--raw-elevated-light);
+  --ink-primary: var(--raw-ink-light);
+  --ink-secondary: var(--raw-muted-light);
+  --border-hairline: var(--raw-border-light);
+  --accent-gpu: var(--raw-gpu-light);
+  --on-accent-gpu: var(--raw-on-gpu-light);
+  --accent-cpu: var(--raw-cpu-light);
+  --status-pass: var(--raw-pass-light);
+  --status-fail: var(--raw-fail-light);
+  --status-warn: var(--raw-warn-light);
+  --scrollbar-track: #eaeef3;
+  --scrollbar-thumb: #8896ab;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: var(--raw-canvas-dark);
+  --bg-panel: var(--raw-panel-dark);
+  --bg-recessed: var(--raw-recessed-dark);
+  --bg-elevated: var(--raw-elevated-dark);
+  --ink-primary: var(--raw-ink-dark);
+  --ink-secondary: var(--raw-muted-dark);
+  --border-hairline: var(--raw-border-dark);
+  --accent-gpu: var(--raw-gpu-dark);
+  --on-accent-gpu: var(--raw-on-gpu-dark);
+  --accent-cpu: var(--raw-cpu-dark);
+  --status-pass: var(--raw-pass-dark);
+  --status-fail: var(--raw-fail-dark);
+  --status-warn: var(--raw-warn-dark);
+  --scrollbar-track: #11161e;
+  --scrollbar-thumb: #3b4b63;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-canvas: light-dark(var(--raw-canvas-light), var(--raw-canvas-dark));
+    --bg-panel: light-dark(var(--raw-panel-light), var(--raw-panel-dark));
+    --bg-recessed: light-dark(var(--raw-recessed-light), var(--raw-recessed-dark));
+    --bg-elevated: light-dark(var(--raw-elevated-light), var(--raw-elevated-dark));
+    --ink-primary: light-dark(var(--raw-ink-light), var(--raw-ink-dark));
+    --ink-secondary: light-dark(var(--raw-muted-light), var(--raw-muted-dark));
+    --border-hairline: light-dark(var(--raw-border-light), var(--raw-border-dark));
+    --accent-gpu: light-dark(var(--raw-gpu-light), var(--raw-gpu-dark));
+    --on-accent-gpu: light-dark(var(--raw-on-gpu-light), var(--raw-on-gpu-dark));
+    --accent-cpu: light-dark(var(--raw-cpu-light), var(--raw-cpu-dark));
+    --status-pass: light-dark(var(--raw-pass-light), var(--raw-pass-dark));
+    --status-fail: light-dark(var(--raw-fail-light), var(--raw-fail-dark));
+    --status-warn: light-dark(var(--raw-warn-light), var(--raw-warn-dark));
+    --scrollbar-track: light-dark(#eaeef3, #11161e);
+    --scrollbar-thumb: light-dark(#8896ab, #3b4b63);
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+}

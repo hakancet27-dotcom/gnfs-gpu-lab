@@ -1,0 +1,119 @@
+# GNFS-GPU-Lab: Cross-Architecture CUDA Optimization for GNFS (`RTX 5060 sm_120 -> Live H100 SXM5 sm_90`)
+
+> [Interactive Technical Essay](docs/index.html) · [Preprint PDF (IACR ePrint format)](paper/gnfs_gpu_cross_arch.pdf) · [LaTeX Source](paper/gnfs_gpu_cross_arch.tex) · [Türkçe README](README.tr.md)
+
+**GNFS-GPU-Lab** investigates how much real, architecture-portable speedup can be engineered in CADO-NFS's General Number Field Sieve (GNFS) pipeline on a **single 8 GB consumer GPU (NVIDIA RTX 5060 Laptop, `sm_120`, 26 SM)** — and then tests every claim, kernel optimization, and scaling law live on a **cloud NVIDIA H100 80 GB HBM3 SXM5 (`sm_90`, 132 SM, 26 vCPU)** for **$3.60 total cloud compute**.
+
+All optimizations leave upstream CADO-NFS and `glas-gpu` sources untouched (`commit b5ca9c4` of `cognition-research/cado-nfs-public`), running as side-by-side binaries (`gpu-ropt` and `glas-gpu-opt`) with bit-exact/deterministic parity checks and **zero overflows** across all reported runs including **RSA-768 (`c230`)**, **official RSA-240 (795-bit)**, and **official RSA-250 (829-bit)**.
+
+![Cross-Architecture GNFS Benchmarks](docs/figures/fig2_cross_arch_sieving.png)
+
+---
+
+## Headline Results (RTX 5060 vs. Live H100 SXM5)
+
+| Experiment / Workload | RTX 5060 Laptop (`sm_120`, 8 GB) | Live H100 SXM5 (`sm_90`, 80 GB) | Parity / Notes |
+| :--- | :--- | :--- | :--- |
+| **`gpu-ropt` (`c210`, 8-poly `-ropteffort 3`)** | `180.29s -> 93.37s` (**`1.93×`** wall, `-t 8`)<br>Stage-2: `133.24s -> 8.15s` (**`16.35×`**) | `159.36s -> 73.15s` (**`2.18×`** wall, `-t 16`) | `231,561` MurphyE evals on H100: **`0` mismatch**, `max_rel_err = 5.258e-12`; Stage-2 1D root sieve `0` score diff |
+| **`gpu-ropt` (`c210`, 60s wall race, `52` cands)** | CPU **`0`** polys vs GPU **`6`** polys (`E'=3.425e-09`) | `e1` w/ `VERIFY=1`: `109.86s -> 67.20s` (`1.63×`) | Exact match (`MurphyE = 2.184e-09` / `2.214e-09`) |
+| **`glas-gpu-opt` (`c195`, 6-slot, `49q`)** | `67.75 -> 75.28 ab/s` (**`+11.11%`** `opt_hmr1`) | — | Deterministic parity: `sym_diff = 0`, `cof_diff = (0,0)` |
+| **`glas-gpu-opt` (`c210_best_3x`, `lpb=33/34`)** | `64.07 -> 69.12 ab/s` (**`+7.88%`** `opt_hmr1`)<br>Combined pipeline: `318.4 -> 177.85 GPU-d` (`-44.1%`) | `156.99 -> 165.23 ab/s` (**`+5.25%`**, `45q`)<br>**`81.24 H100-days`** (`2.39×` vs RTX 5060) | `sm_90` parity `89 = 89`, `sym_diff = 0`, `0 overflow` |
+| **RSA-768 (`c230_best.poly`, `lpb=34/35`, `45q`)** | `1.791 -> 4.475 ab/s` (**`2.50×`** total, `-60.0%`)<br>`14,556.8 -> 5,826.5 GPU-d`; Opt 3B/3A: `+14.6%` | **`49.96 ab/s` (`521.8 H100-days`, `11.2×` vs 5060)**<br>`opt_hmr0`: `49.31 ab/s` (`-1.30%`, 8-slot saturated) | `c230_best.poly`: `E' = 2.1530e-11` (`+78.68%` vs 8-cand stock) |
+| **Official `RSA-240` (795-bit, `10q`, `6 × 2^28`)** | Exceeds 8 GB VRAM budget | `31.49 -> 32.35 ab/s` (**`+2.72%`** `opt_hmr0`) | `0` overflows, `536` unique relations |
+| **Official `RSA-250` (829-bit, `11q`, `6 × 2^28`)** | Exceeds 8 GB VRAM budget | `20.86 -> 24.64 ab/s` (**`+18.12%`** `stock_hmr1`)<br>`opt_hmr1`: `24.44 ab/s` (`+17.19%`); `opt_hmr0`: `-4.07%` | `HOST_MR=1` cut `filter` `0.72s -> 0.24s` (`3.0×`), wall `18.16s -> 10.59s` (`low 3q`) |
+| **`1/chunk` Law & H100 Sweet Spot (`SLOTS=1`)** | `fill_s = 2.232 + 0.03318 × sweeps` (**`R² = 0.99497`**) | **`2^28` (`177.24`) / `2^30` (`178.95 ab/s`) peak**<br>`2^31` dips to `167.02 ab/s` (`pinned 0.85s` + `7%` holes) | `0` overflows from `2^22` up to `30.64 GB/slot` (`2^31`) |
+
+---
+
+## Core Engineering Contributions & What Scaled vs. What Didn't
+
+1. **`gpu-ropt` (`src/gpu_ropt/`): An Unambiguous Cross-Architecture Win (`1.93×` on 5060 → `2.18×` on H100)**
+   - Profiling CADO-NFS `polyselect_ropt` showed that Stage-2 & Tuning root sieving is **100% 1D** (`max_len_A = 1`, `max_len_B = 8,388,609`, fitting inside `33.8 KB` SMEM), `TUNE` consumes **87.7%** of combined time (`MurphyE` alone **33.1%**), and **98.03%** of small primes (`p <= 2000`) are unramified via `gcd(f, f') mod p`.
+   - `gpu_ropt_sieve.cu` offloads the 1D root sieve (`14.98×–16.35×` Stage-2 speedup) and `gpu_ropt_murphy.cu` evaluates non-ramified primes on GPU in FP64/fast paths while routing the remaining `1.97%` ramified primes to CPU Hanrot integration (`max_rel_err = 5.258e-12` over `231,561` evals on H100). Next bottleneck: `93%` of remaining `ropt` time sits in CPU Stage-1 + Tuning.
+
+2. **`glas-gpu-opt` Opt 3A & Opt 3B (`src/glas_opt/sieve_core_gpu_opt.cu`)**
+   - **Opt 3A (`resieve_small_kernel`):** SMEM row-offset lookup (`sj[k] = x >> logI`), pre-folded `base = (nr*j0 + pad) mod q`, and exact 32-bit multiplicative inverse divisibility (`v * qinv <= (uint32_t)(M >> 32)`) instead of `div`/`mod` (`1.50×–2.53×` `resieve_s` speedup).
+   - **Opt 3B (`filter_kernel` + split `filter_prime_{64,96,128}_kernel`):** Compacts composite-filtered candidates into three bit-width-separated VRAM queues (`d_mr64 < 2^63`, `d_mr96 [2^63, 2^96)`, `d_mr128 >= 2^96`, zero warp divergence) and streams only compact reject markers back over PCIe (`1.5×–2.4×` `filter_s` speedup).
+
+3. **Honest H100 Multi-Slot Lesson (Why +14.6% Shrunk to +5.25% / -1.30%)**
+   - On 1-slot consumer RTX 5060, `resieve` and `filter` reductions expose cleanly (`+7.8%` to `+14.6%`).
+   - On H100 (`132 SM`) running `c210` and `RSA-240`, gains remain positive (`+5.25%` and `+2.72%`). However, on **8-slot concurrent `c230` (`7.40 GB/slot`)** and **6-slot `RSA-250`**, concurrent CUDA streams overlap short `resieve/filter` kernels behind `fill + region`, causing `Opt 3B`'s host synchronization (`d_mr_cnt` copyback) to turn `opt_hmr0` neutral/slightly negative (`-1.30%` on `c230`, `-4.07%` on `RSA-250`). Meanwhile, enabling `GLAS_FLT_HOST_MR=1` on `RSA-250` cuts device `filter` time `3.0×` (`0.72s -> 0.24s`) and lifts steady throughput by **`+18.12%`** (`20.86 -> 24.64 ab/s`).
+
+4. **Slot-Locked `1/chunk` Scaling & H100 `2^28–2^30` Sweet Spot**
+   - Locking `GLAS_GPU_SLOTS=1` isolates chunk size from concurrency: RTX 5060 `fill_s = 2.2321 + 0.03318 × sweeps` (`R² = 0.994972`) while `region_s` stays flat (`~1.98s`).
+   - Live H100 testing across `2^24..2^31` (`1.42..30.64 GB/slot`) confirms **`2^28` (`177.24 ab/s`) and `2^30` (`178.95 ab/s`)** as the practical peak; pushing to single-sweep `2^31` (`30.64 GB/slot`) degrades to `167.02 ab/s` due to `pinned 0.85s` startup overhead and `7.01%` GPU scheduling holes.
+
+---
+
+## Honest Amdahl End-to-End Model (No Double-Counting)
+
+Using canonical RSA-240 phase weights ($w_{\text{poly}} = 0.08$, $w_{\text{sieve}} = 0.80$, $w_{\text{la}} = 0.12$; Boudot et al., 2020), where `bwc` linear algebra remains untouched ($S_{\text{la}} = 1.00$) and `gpu-ropt` speedup is never double-counted for both runtime reduction and extra $E'$:
+
+| Scenario | $s_{\text{opt3}}$ | $s_E$ | $T_{\text{poly}}$ | $S_{\text{sieve}}$ | $T_{\text{new}}$ | End-to-End Cost | Overall Speedup |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline (Stock CADO + `glas-gpu`)** | `1.00` | `1.00` | `0.0800` | `1.0000` | `1.0000` | `0.0%` | `1.000×` |
+| **Conservative Model** | `1.05` | `1.01` | `0.0800` | `1.0605` | `0.9544` | **`-4.6%`** | **`1.048×`** |
+| **Measured H100 (`c210`, `opt_hmr1` + `ropt`)** | `1.0525` | `1.00` | `0.0680` | `1.0525` | `0.9481` | **`-5.2%`** | **`1.055×`** |
+| **Expected RTX 5060 Model** | `1.11` | `1.02` | `0.0800` | `1.1322` | `0.9066` | **`-9.3%`** | **`1.103×`** |
+| **Optimistic Model (`s_reg = 1.05`)** | `1.12` | `1.04` | `0.0800` | `1.2230` | `0.8541` | **`-14.6%`** | **`1.171×`** |
+
+*Note:* On 8-slot H100 `c230` and `RSA-250`, where `Opt 3` is neutral without device-side queuing, real end-to-end gain comes primarily from `gpu-ropt` + `HOST_MR=1` tuning (`~2.2%–4.5%`). Breaking past `~10%` on H100 requires tackling `fill_kernel` (`75–80%` of GPU time), `GPU-ECM/facul`, and CUDA `bwc` GF(2) SpMV.
+
+---
+
+## Reproducibility & Repository Layout
+
+### Repository Structure
+- `src/gpu_ropt/` — CUDA 1D root sieve & batched `alpha`/`MurphyE` sources (`gpu_ropt_sieve.{h,cu}`, `gpu_ropt_murphy.{h,cu}`, `ropt_stage2_gpu.cpp`)
+- `src/glas_opt/` — Modified CUDA sieve core (`sieve_core_gpu_opt.cu` implementing Opt 3A + Opt 3B)
+- `phase4_h100/` — Self-contained H100 cloud reproducibility bundle (`setup_and_build_h100.sh`, `run_phase4_h100_suite.py`, `params/`, `polys/`, `finalize_h100.py`)
+- `reports/` — Raw verified JSON/CSV/TXT benchmark outputs (`phase4_h100_report.json`, `h100_gpu_stage_stats.txt`, `glas_opt3_bench.json`, `final_capstone_c230_report.json`, `gpu_ropt_bench.json`, `ropt_phase1_report.json`, `exp3_validation_and_roofline.json`, `sonnet_3checks_report.json`, `gpu_regime_bench_results.csv`, `native_vram_ladder.csv`, and `PAPER_DRAFT.md`)
+- `docs/` — GitHub Pages interactive technical essay (`index.html`, `styles.css`, `figures/`)
+- `paper/` — IACR ePrint / arXiv English LaTeX manuscript, BibTeX, PDF figures, and compiled `gnfs_gpu_cross_arch.pdf`
+- `app/` — FastAPI + WSL2 local Research Console & Paper Reader (`python run.py` → `http://127.0.0.1:8795`)
+- `scripts/` — Profiling utilities (`ropt_stage2_prof.cpp`) and figure generator (`generate_pr_figures.py`)
+- `pr_kit/` — Upstream PR template (`gpu-ropt`), Show HN, Reddit, IACR ePrint submission, and launch drafts
+
+### Build & Verify on CUDA (`sm_90` / `sm_120`)
+
+Upstream base: `cognition-research/cado-nfs-public` (`commit b5ca9c4`, `gpu-siever`).
+
+```bash
+# 1. Automated cloud/Linux H100 build + full verification suite (reads CADO tree, never alters stock files):
+bash phase4_h100/bundle/setup_and_build_h100.sh -arch=sm_90
+python3 phase4_h100/bundle/run_phase4_h100_suite.py --workdir /tmp/gnfs_h100_verify
+
+# 2. Manual build of gpu-ropt (adjust -arch=sm_120 or sm_90):
+nvcc -O3 -std=c++17 -arch=sm_90 -c src/gpu_ropt/gpu_ropt_sieve.cu -o gpu_ropt_sieve.o
+nvcc -O3 -std=c++17 -arch=sm_90 -c src/gpu_ropt/gpu_ropt_murphy.cu -o gpu_ropt_murphy.o
+# Link with ropt_stage2_gpu.cpp + CADO polyselect_ropt objects + libpolyselect_common.so + libutils.so -lcudart
+
+# 3. Manual build of glas-gpu-opt:
+nvcc -O3 -std=c++17 -arch=sm_90 --extended-lambda -c src/glas_opt/sieve_core_gpu_opt.cu -o sieve_core_gpu_opt.o
+# Link with CADO glas.cpp + sieve_core_cpu.cpp + facul objects -lutils -lgmp -lpthread -fopenmp -lcudart
+```
+
+### Run the Local Research Console (Windows + WSL2)
+
+```bash
+pip install -r requirements.txt
+python run.py
+# Open http://127.0.0.1:8795
+```
+
+---
+
+## Citation
+
+```bibtex
+@misc{cetin2026gnfsgpulab,
+  author       = {Hakan Cetin},
+  title        = {Architecture-Independent GNFS Acceleration from Consumer GPUs to H100 SXM5: 1D Root Sieving, Separated Primality Filtering, Chunk Scaling, and Honest Amdahl Bounds},
+  year         = {2026},
+  howpublished = {GNFS-GPU-Lab Preprint & Artifact Release}
+}
+```
+
+## License
+
+Project code, research scripts, figures, and documentation in this repository are released under the **MIT License** ([LICENSE](LICENSE)). Upstream CADO-NFS / `cado-nfs-public` components (LGPL-2.1+) remain unmodified in their upstream tree under their respective licenses.

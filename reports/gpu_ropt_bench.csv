@@ -1,0 +1,8 @@
+test,name,effort,threads,wall_s,wall_speedup,total_cpu_s,stage1_s,tuning_s,stage2_s,stage2_speedup,tuning_speedup,polys_completed,best_MurphyE,best_Eprime,parity_8of8
+test2_8poly,cpu_e1,1,8,118.314,1.0,859.0,150.64,578.91,112.49,1.0,1.0,8,2.184e-09,3.443434e-09,True
+test2_8poly,gpu_sieve_only_e1,1,8,82.08,1.441,557.97,186.0,336.25,16.24,6.927,1.722,8,2.184e-09,3.443434e-09,True
+test2_8poly,gpu_full_e1,1,8,63.638,1.859,398.52,180.88,191.44,7.51,14.979,3.024,8,2.184e-09,3.443434e-09,True
+test2_8poly,cpu_e3,3,8,180.293,1.0,1153.52,262.14,738.26,133.24,1.0,1.0,8,2.214e-09,3.505893e-09,True
+test2_8poly,gpu_full_e3,3,8,93.37,1.931,526.78,257.79,243.32,8.15,16.348,3.034,8,2.214e-09,3.505893e-09,True
+test3_60s_comp,cpu_60s,1,8,60.003,,,,,,,,0,,,
+test3_60s_comp,gpu_60s,1,8,60.065,,,,,,,,6,2.180e-09,3.425394e-09,

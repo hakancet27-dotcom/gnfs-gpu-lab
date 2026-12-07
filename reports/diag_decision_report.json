@@ -1,0 +1,494 @@
+{
+  "experiment1_nsight_stream_and_roofline": {
+    "device": "name=NVIDIA GeForce RTX 5060 Laptop GPU sm=26 cc=12.0 bus_bits=128 mem_clk_khz=12001000 peak_bw_gbs=384.0 l2_mb=32.00 smem_per_sm=102400",
+    "ncu_status": "ERR_NVGPUCTRPERM (WSL2 user lacks NVIDIA perf counter permission)",
+    "c195_6slot_overlap": {
+      "total_kernel_calls": 1740,
+      "sum_kernel_ms": 1151.27,
+      "union_busy_ms": 924.65,
+      "timeline_span_ms": 993.75,
+      "gpu_utilization_in_span_pct": 93.0,
+      "stream_overlap_pct": 19.7,
+      "stream_count": 12,
+      "streams_ms": {
+        "13": 160.19,
+        "14": 48.86,
+        "15": 160.5,
+        "16": 42.71,
+        "17": 148.79,
+        "18": 43.03,
+        "19": 168.71,
+        "20": 46.26,
+        "21": 132.66,
+        "22": 37.61,
+        "23": 125.53,
+        "24": 36.42
+      }
+    },
+    "c195_6slot_kernels": [
+      {
+        "kernel": "fill_ahead_kernel",
+        "calls": 278,
+        "sum_ms": 346.55,
+        "solo_ms": 293.35,
+        "overlapped_ms": 53.2,
+        "solo_pct": 84.6,
+        "avg_blocks": 25645.0,
+        "threads": 256,
+        "regs": 36,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "region_kernel",
+        "calls": 278,
+        "sum_ms": 332.11,
+        "solo_ms": 294.37,
+        "overlapped_ms": 37.74,
+        "solo_pct": 88.6,
+        "avg_blocks": 999.3,
+        "threads": 1024,
+        "regs": 46,
+        "smem_bytes": 76528
+      },
+      {
+        "kernel": "filter_prime_kernel",
+        "calls": 139,
+        "sum_ms": 185.95,
+        "solo_ms": 61.96,
+        "overlapped_ms": 123.99,
+        "solo_pct": 33.3,
+        "avg_blocks": 128.0,
+        "threads": 256,
+        "regs": 70,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "resieve_small_kernel",
+        "calls": 278,
+        "sum_ms": 96.57,
+        "solo_ms": 21.01,
+        "overlapped_ms": 75.56,
+        "solo_pct": 21.8,
+        "avg_blocks": 130.0,
+        "threads": 256,
+        "regs": 44,
+        "smem_bytes": 12288
+      },
+      {
+        "kernel": "filter_kernel",
+        "calls": 139,
+        "sum_ms": 68.94,
+        "solo_ms": 7.26,
+        "overlapped_ms": 61.69,
+        "solo_pct": 10.5,
+        "avg_blocks": 19.9,
+        "threads": 256,
+        "regs": 118,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "transform_kernel",
+        "calls": 36,
+        "sum_ms": 60.09,
+        "solo_ms": 55.89,
+        "overlapped_ms": 4.2,
+        "solo_pct": 93.0,
+        "avg_blocks": 25671.0,
+        "threads": 256,
+        "regs": 38,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "fill_row_kernel",
+        "calls": 278,
+        "sum_ms": 50.67,
+        "solo_ms": 28.69,
+        "overlapped_ms": 21.99,
+        "solo_pct": 56.6,
+        "avg_blocks": 584.0,
+        "threads": 256,
+        "regs": 40,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "tiny_mask_kernel",
+        "calls": 139,
+        "sum_ms": 7.35,
+        "solo_ms": 1.43,
+        "overlapped_ms": 5.91,
+        "solo_pct": 19.5,
+        "avg_blocks": 156.0,
+        "threads": 256,
+        "regs": 38,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "gate_fold_kernel",
+        "calls": 139,
+        "sum_ms": 2.78,
+        "solo_ms": 1.18,
+        "overlapped_ms": 1.6,
+        "solo_pct": 42.6,
+        "avg_blocks": 499.6,
+        "threads": 256,
+        "regs": 16,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "resieve_compact_kernel",
+        "calls": 36,
+        "sum_ms": 0.26,
+        "solo_ms": 0.2,
+        "overlapped_ms": 0.06,
+        "solo_pct": 76.3,
+        "avg_blocks": 8.0,
+        "threads": 256,
+        "regs": 16,
+        "smem_bytes": 0
+      }
+    ],
+    "c210_1slot_overlap": {
+      "total_kernel_calls": 1135,
+      "sum_kernel_ms": 3694.65,
+      "union_busy_ms": 3322.59,
+      "timeline_span_ms": 4615.9,
+      "gpu_utilization_in_span_pct": 72.0,
+      "stream_overlap_pct": 10.1,
+      "stream_count": 3,
+      "streams_ms": {
+        "13": 3049.53,
+        "14": 563.39,
+        "15": 81.73
+      }
+    },
+    "c210_1slot_kernels": [
+      {
+        "kernel": "region_kernel",
+        "calls": 172,
+        "sum_ms": 1211.96,
+        "solo_ms": 1211.96,
+        "overlapped_ms": 0.0,
+        "solo_pct": 100.0,
+        "avg_blocks": 8118.5,
+        "threads": 1024,
+        "regs": 46,
+        "smem_bytes": 76528
+      },
+      {
+        "kernel": "fill_ahead_kernel",
+        "calls": 172,
+        "sum_ms": 1078.57,
+        "solo_ms": 1078.57,
+        "overlapped_ms": 0.0,
+        "solo_pct": 100.0,
+        "avg_blocks": 83995.0,
+        "threads": 256,
+        "regs": 36,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "filter_prime_kernel",
+        "calls": 86,
+        "sum_ms": 467.81,
+        "solo_ms": 126.72,
+        "overlapped_ms": 341.08,
+        "solo_pct": 27.1,
+        "avg_blocks": 128.0,
+        "threads": 256,
+        "regs": 70,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "resieve_small_kernel",
+        "calls": 172,
+        "sum_ms": 425.98,
+        "solo_ms": 60.65,
+        "overlapped_ms": 365.32,
+        "solo_pct": 14.2,
+        "avg_blocks": 130.0,
+        "threads": 256,
+        "regs": 44,
+        "smem_bytes": 12288
+      },
+      {
+        "kernel": "fill_row_kernel",
+        "calls": 172,
+        "sum_ms": 179.13,
+        "solo_ms": 179.13,
+        "overlapped_ms": 0.0,
+        "solo_pct": 100.0,
+        "avg_blocks": 2064.0,
+        "threads": 256,
+        "regs": 71,
+        "smem_bytes": 256
+      },
+      {
+        "kernel": "transform_kernel",
+        "calls": 22,
+        "sum_ms": 133.56,
+        "solo_ms": 133.56,
+        "overlapped_ms": 0.0,
+        "solo_pct": 100.0,
+        "avg_blocks": 84085.5,
+        "threads": 256,
+        "regs": 38,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "filter_kernel",
+        "calls": 86,
+        "sum_ms": 95.58,
+        "solo_ms": 64.61,
+        "overlapped_ms": 30.97,
+        "solo_pct": 67.6,
+        "avg_blocks": 49.7,
+        "threads": 256,
+        "regs": 118,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "cofactor_ecm_kernel",
+        "calls": 29,
+        "sum_ms": 75.08,
+        "solo_ms": 75.08,
+        "overlapped_ms": 0.0,
+        "solo_pct": 100.0,
+        "avg_blocks": 5.5,
+        "threads": 128,
+        "regs": 132,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "tiny_mask_kernel",
+        "calls": 86,
+        "sum_ms": 10.55,
+        "solo_ms": 3.81,
+        "overlapped_ms": 6.73,
+        "solo_pct": 36.2,
+        "avg_blocks": 156.0,
+        "threads": 256,
+        "regs": 38,
+        "smem_bytes": 0
+      },
+      {
+        "kernel": "gate_fold_kernel",
+        "calls": 86,
+        "sum_ms": 8.3,
+        "solo_ms": 8.3,
+        "overlapped_ms": 0.0,
+        "solo_pct": 100.0,
+        "avg_blocks": 4059.2,
+        "threads": 256,
+        "regs": 16,
+        "smem_bytes": 0
+      }
+    ]
+  },
+  "experiment2_c210_3x_eprime_plateau": {
+    "pool_counts": {
+      "1x": 52,
+      "2x_new": 74,
+      "3x_new": 75,
+      "total_3x": 201
+    },
+    "best_raw_exp_E": {
+      "1x": 53.58,
+      "2x_cum": 52.38,
+      "3x_cum": 52.18
+    },
+    "horizon_e1": {
+      "1x_top8": {
+        "best_MurphyE": 2.184e-09,
+        "best_Eprime": 3.44343394335612e-09
+      },
+      "2x_new_top8": {
+        "best_MurphyE": 2.65e-09,
+        "best_Eprime": 4.157262829903093e-09
+      },
+      "2x_cum_best_Eprime": 4.157262829903093e-09,
+      "3x_new_top8": {
+        "best_MurphyE": 2.743e-09,
+        "best_Eprime": 4.3332802146316056e-09
+      },
+      "3x_cum_best_Eprime": 4.3332802146316056e-09
+    },
+    "horizon_e3": {
+      "1x_top8_e3": {
+        "best_MurphyE": 2.214e-09,
+        "best_Eprime": 3.505893126689668e-09
+      },
+      "all3x_top8_e3": {
+        "best_MurphyE": 2.727e-09,
+        "best_Eprime": 4.297416631732797e-09
+      },
+      "gain_3x_vs_1x_pct": 22.58
+    },
+    "runs": {
+      "2x_top8_e1": {
+        "tag": "2x_top8_e1",
+        "effort": 1,
+        "n_in": 8,
+        "n_out": 8,
+        "wall_s": 66.9,
+        "best_MurphyE": 2.65e-09,
+        "best_Eprime": 4.157262829903093e-09,
+        "exp_E_range": [
+          52.38,
+          53.14
+        ],
+        "scores": [
+          {
+            "idx": 0,
+            "murphyE": 2.65e-09,
+            "eprime": 4.157262829903093e-09
+          },
+          {
+            "idx": 6,
+            "murphyE": 2.518e-09,
+            "eprime": 3.915741934993343e-09
+          },
+          {
+            "idx": 4,
+            "murphyE": 2.526e-09,
+            "eprime": 3.858791113206299e-09
+          },
+          {
+            "idx": 2,
+            "murphyE": 2.399e-09,
+            "eprime": 3.6770208192154193e-09
+          },
+          {
+            "idx": 3,
+            "murphyE": 2.301e-09,
+            "eprime": 3.629132909603157e-09
+          },
+          {
+            "idx": 5,
+            "murphyE": 2.326e-09,
+            "eprime": 3.550838360228886e-09
+          },
+          {
+            "idx": 1,
+            "murphyE": 2.236e-09,
+            "eprime": 3.462442988596173e-09
+          },
+          {
+            "idx": 7,
+            "murphyE": 2.234e-09,
+            "eprime": 3.3662409817053796e-09
+          }
+        ]
+      },
+      "3x_top8_e1": {
+        "tag": "3x_top8_e1",
+        "effort": 1,
+        "n_in": 8,
+        "n_out": 8,
+        "wall_s": 51.0,
+        "best_MurphyE": 2.743e-09,
+        "best_Eprime": 4.3332802146316056e-09,
+        "exp_E_range": [
+          52.18,
+          52.97
+        ],
+        "scores": [
+          {
+            "idx": 0,
+            "murphyE": 2.743e-09,
+            "eprime": 4.3332802146316056e-09
+          },
+          {
+            "idx": 7,
+            "murphyE": 2.534e-09,
+            "eprime": 4.039045982170232e-09
+          },
+          {
+            "idx": 6,
+            "murphyE": 2.355e-09,
+            "eprime": 3.76035556607529e-09
+          },
+          {
+            "idx": 2,
+            "murphyE": 2.387e-09,
+            "eprime": 3.613438949481916e-09
+          },
+          {
+            "idx": 3,
+            "murphyE": 2.285e-09,
+            "eprime": 3.609524590954927e-09
+          },
+          {
+            "idx": 1,
+            "murphyE": 2.299e-09,
+            "eprime": 3.572009524839512e-09
+          },
+          {
+            "idx": 5,
+            "murphyE": 2.19e-09,
+            "eprime": 3.518224957594668e-09
+          },
+          {
+            "idx": 4,
+            "murphyE": 2.209e-09,
+            "eprime": 3.469271802508612e-09
+          }
+        ]
+      },
+      "all3x_top8_e3": {
+        "tag": "all3x_top8_e3",
+        "effort": 3,
+        "n_in": 8,
+        "n_out": 8,
+        "wall_s": 103.67,
+        "best_MurphyE": 2.727e-09,
+        "best_Eprime": 4.297416631732797e-09,
+        "exp_E_range": [
+          52.18,
+          52.81
+        ],
+        "scores": [
+          {
+            "idx": 0,
+            "murphyE": 2.727e-09,
+            "eprime": 4.297416631732797e-09
+          },
+          {
+            "idx": 1,
+            "murphyE": 2.65e-09,
+            "eprime": 4.157262829903093e-09
+          },
+          {
+            "idx": 5,
+            "murphyE": 2.5e-09,
+            "eprime": 3.8827804999312715e-09
+          },
+          {
+            "idx": 2,
+            "murphyE": 2.409e-09,
+            "eprime": 3.789172174100622e-09
+          },
+          {
+            "idx": 3,
+            "murphyE": 2.399e-09,
+            "eprime": 3.6770208192154193e-09
+          },
+          {
+            "idx": 6,
+            "murphyE": 2.285e-09,
+            "eprime": 3.609524590954927e-09
+          },
+          {
+            "idx": 7,
+            "murphyE": 2.209e-09,
+            "eprime": 3.469271802508612e-09
+          },
+          {
+            "idx": 4,
+            "murphyE": 2.222e-09,
+            "eprime": 3.4207162050187684e-09
+          }
+        ]
+      }
+    }
+  }
+}

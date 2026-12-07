@@ -1,0 +1,821 @@
+{
+  "check1_sm120_hardware_props": {
+    "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "compute_capability": "12.0 (sm_120)",
+    "MultiProcessorCount": 26,
+    "MaxThreadsPerMultiProcessor": 1536,
+    "MaxBlocksPerMultiprocessor": 24,
+    "MaxSharedMemoryPerBlock": 49152,
+    "MaxSharedMemoryPerBlockOptin": 101376,
+    "MaxSharedMemoryPerMultiprocessor": 102400,
+    "ReservedSharedMemoryPerBlock": 1024,
+    "L2CacheSize": 33554432,
+    "MaxRegistersPerBlock": 65536,
+    "MaxRegistersPerMultiprocessor": 65536,
+    "GlobalMemoryBusWidth_bits": 128,
+    "MemoryClockRate_kHz": 12001000,
+    "ClockRate_kHz": 1455000,
+    "VRAM_free_GiB_at_probe": 6.868,
+    "VRAM_total_GiB": 7.96,
+    "region_kernel_smem_bytes": 76528,
+    "conclusion": "region_kernel 76.528 KB SMEM + 1024 threads caps sm_120 (100 KB/SM, 1536 thr/SM) at 1 block/SM (66.7%), whereas H100/B200 (228 KB/SM, 2048 thr/SM) fits 2 blocks/SM natively."
+  },
+  "check2_glas_fill_knob_sweep": {
+    "screening": {
+      "c195_6slot": [
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.04,
+          "ab_per_s": 89.474,
+          "gpu_span_s": 2.34,
+          "transform_s": 0.22,
+          "fill_s": 1.45,
+          "region_s": 1.08,
+          "tiny_s": 0.34,
+          "resieve_s": 0.48,
+          "filter_s": 0.46,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "default_rw0",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "0"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.01,
+          "ab_per_s": 90.365,
+          "gpu_span_s": 2.35,
+          "transform_s": 0.22,
+          "fill_s": 1.71,
+          "region_s": 1.25,
+          "tiny_s": 0.42,
+          "resieve_s": 0.6,
+          "filter_s": 0.56,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw8",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "8"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.15,
+          "ab_per_s": 86.349,
+          "gpu_span_s": 2.44,
+          "transform_s": 0.23,
+          "fill_s": 1.55,
+          "region_s": 1.17,
+          "tiny_s": 0.39,
+          "resieve_s": 0.56,
+          "filter_s": 0.54,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw8_lean_b6",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "8",
+            "GLAS_FILL_ROW_WINDOW_LEAN": "1",
+            "GLAS_FILL_ROW_WINDOW_BLOCKS": "6"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.02,
+          "ab_per_s": 90.066,
+          "gpu_span_s": 2.39,
+          "transform_s": 0.23,
+          "fill_s": 1.55,
+          "region_s": 1.18,
+          "tiny_s": 0.34,
+          "resieve_s": 0.6,
+          "filter_s": 0.54,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.08,
+          "ab_per_s": 88.312,
+          "gpu_span_s": 2.44,
+          "transform_s": 0.24,
+          "fill_s": 1.75,
+          "region_s": 1.21,
+          "tiny_s": 0.4,
+          "resieve_s": 0.58,
+          "filter_s": 0.5,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_cl2",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_ROW_CLUSTER": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.38,
+          "ab_per_s": 80.473,
+          "gpu_span_s": 2.51,
+          "transform_s": 0.24,
+          "fill_s": 1.43,
+          "region_s": 1.05,
+          "tiny_s": 0.33,
+          "resieve_s": 0.43,
+          "filter_s": 0.4,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw32",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "32"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 273,
+          "overflows": 0,
+          "steady_s": 3.12,
+          "ab_per_s": 87.5,
+          "gpu_span_s": 2.44,
+          "transform_s": 0.2,
+          "fill_s": 1.67,
+          "region_s": 1.12,
+          "tiny_s": 0.38,
+          "resieve_s": 0.53,
+          "filter_s": 0.47,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw32_cl2",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "32",
+            "GLAS_FILL_ROW_CLUSTER": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 273,
+          "overflows": 0,
+          "steady_s": 3.19,
+          "ab_per_s": 85.58,
+          "gpu_span_s": 2.8,
+          "transform_s": 0.27,
+          "fill_s": 1.79,
+          "region_s": 1.17,
+          "tiny_s": 0.38,
+          "resieve_s": 0.64,
+          "filter_s": 0.56,
+          "slots_line": "# GPU slots: 8, chunk 2^24, 0.67 GB per slot, fill stage 0 x 0 blocks, 0 of 512 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_ahead2",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_AHEAD": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 271,
+          "overflows": 0,
+          "steady_s": 3.23,
+          "ab_per_s": 83.901,
+          "gpu_span_s": 2.48,
+          "transform_s": 0.29,
+          "fill_s": 1.36,
+          "region_s": 1.04,
+          "tiny_s": 0.28,
+          "resieve_s": 0.45,
+          "filter_s": 0.41,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 0, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_slab0",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_BUCKET_SLAB": "0"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 271,
+          "overflows": 0,
+          "steady_s": 3.26,
+          "ab_per_s": 83.129,
+          "gpu_span_s": 2.5,
+          "transform_s": 0.19,
+          "fill_s": 1.58,
+          "region_s": 1.17,
+          "tiny_s": 0.37,
+          "resieve_s": 0.57,
+          "filter_s": 0.56,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 0, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_gshift0",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_GATE_SHIFT": "0"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.06,
+          "ab_per_s": 88.889,
+          "gpu_span_s": 2.48,
+          "transform_s": 0.32,
+          "fill_s": 1.29,
+          "region_s": 1.02,
+          "tiny_s": 0.24,
+          "resieve_s": 0.41,
+          "filter_s": 0.41,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 4, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_gshift4",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_GATE_SHIFT": "4"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.3,
+          "ab_per_s": 82.424,
+          "gpu_span_s": 2.76,
+          "transform_s": 0.18,
+          "fill_s": 1.63,
+          "region_s": 1.12,
+          "tiny_s": 0.25,
+          "resieve_s": 0.47,
+          "filter_s": 0.48,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 1 x 104 blocks, 1024 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 0",
+          "knob": "fill_stage1",
+          "env": {
+            "GLAS_FILL_STAGE": "1"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.3,
+          "ab_per_s": 82.424,
+          "gpu_span_s": 2.75,
+          "transform_s": 0.21,
+          "fill_s": 1.83,
+          "region_s": 1.19,
+          "tiny_s": 0.28,
+          "resieve_s": 0.38,
+          "filter_s": 0.46,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 1 x 104 blocks, 512 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 0",
+          "knob": "fill_owners2",
+          "env": {
+            "GLAS_FILL_OWNERS": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 272,
+          "overflows": 0,
+          "steady_s": 3.21,
+          "ab_per_s": 84.735,
+          "gpu_span_s": 2.53,
+          "transform_s": 0.15,
+          "fill_s": 1.41,
+          "region_s": 1.07,
+          "tiny_s": 0.29,
+          "resieve_s": 0.5,
+          "filter_s": 0.47,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.80 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 1",
+          "knob": "fill_pair1024",
+          "env": {
+            "GLAS_FILL_PAIR_SLOTS": "1024"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 25,
+          "ab_unique": 271,
+          "overflows": 0,
+          "steady_s": 5.11,
+          "ab_per_s": 53.033,
+          "gpu_span_s": 4.29,
+          "transform_s": 0.21,
+          "fill_s": 3.9,
+          "region_s": 1.23,
+          "tiny_s": 0.34,
+          "resieve_s": 0.51,
+          "filter_s": 0.37,
+          "slots_line": "# GPU slots: 6, chunk 2^25, 0.87 GB per slot, fill stage 0 x 0 blocks, 0 of 1024 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 1",
+          "knob": "fill_carry1",
+          "env": {
+            "GLAS_FILL_CARRY": "1"
+          }
+        }
+      ],
+      "c210_lpb33_34": [
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 4.74,
+          "ab_per_s": 81.435,
+          "gpu_span_s": 4.26,
+          "transform_s": 0.22,
+          "fill_s": 1.94,
+          "region_s": 1.86,
+          "tiny_s": 0.1,
+          "resieve_s": 0.1,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "default_rw0",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "0"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.04,
+          "ab_per_s": 76.587,
+          "gpu_span_s": 4.7,
+          "transform_s": 0.25,
+          "fill_s": 2.12,
+          "region_s": 2.06,
+          "tiny_s": 0.1,
+          "resieve_s": 0.12,
+          "filter_s": 0.08,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw8",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "8"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 4.8,
+          "ab_per_s": 80.417,
+          "gpu_span_s": 4.28,
+          "transform_s": 0.22,
+          "fill_s": 1.93,
+          "region_s": 1.88,
+          "tiny_s": 0.11,
+          "resieve_s": 0.11,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw8_lean_b6",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "8",
+            "GLAS_FILL_ROW_WINDOW_LEAN": "1",
+            "GLAS_FILL_ROW_WINDOW_BLOCKS": "6"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 4.91,
+          "ab_per_s": 78.615,
+          "gpu_span_s": 4.45,
+          "transform_s": 0.23,
+          "fill_s": 2.04,
+          "region_s": 1.93,
+          "tiny_s": 0.1,
+          "resieve_s": 0.11,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.21,
+          "ab_per_s": 74.088,
+          "gpu_span_s": 4.82,
+          "transform_s": 0.24,
+          "fill_s": 2.29,
+          "region_s": 2.02,
+          "tiny_s": 0.11,
+          "resieve_s": 0.12,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_cl2",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_ROW_CLUSTER": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 4.87,
+          "ab_per_s": 79.261,
+          "gpu_span_s": 4.38,
+          "transform_s": 0.22,
+          "fill_s": 2.13,
+          "region_s": 1.79,
+          "tiny_s": 0.1,
+          "resieve_s": 0.1,
+          "filter_s": 0.06,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw32",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "32"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.09,
+          "ab_per_s": 75.835,
+          "gpu_span_s": 4.77,
+          "transform_s": 0.24,
+          "fill_s": 2.26,
+          "region_s": 2.02,
+          "tiny_s": 0.1,
+          "resieve_s": 0.12,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw32_cl2",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "32",
+            "GLAS_FILL_ROW_CLUSTER": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 385,
+          "overflows": 0,
+          "steady_s": 6.55,
+          "ab_per_s": 58.779,
+          "gpu_span_s": 6.18,
+          "transform_s": 0.3,
+          "fill_s": 3.5,
+          "region_s": 2.65,
+          "tiny_s": 0.37,
+          "resieve_s": 0.65,
+          "filter_s": 0.32,
+          "slots_line": "# GPU slots: 2, chunk 2^26, 2.42 GB per slot, fill stage 0 x 0 blocks, 0 of 2048 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_ahead2",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_AHEAD": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.3,
+          "ab_per_s": 72.83,
+          "gpu_span_s": 4.95,
+          "transform_s": 0.24,
+          "fill_s": 2.4,
+          "region_s": 2.04,
+          "tiny_s": 0.1,
+          "resieve_s": 0.12,
+          "filter_s": 0.08,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 0, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_slab0",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_BUCKET_SLAB": "0"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.05,
+          "ab_per_s": 76.436,
+          "gpu_span_s": 4.57,
+          "transform_s": 0.22,
+          "fill_s": 2.27,
+          "region_s": 1.84,
+          "tiny_s": 0.1,
+          "resieve_s": 0.1,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 0, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_gshift0",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_GATE_SHIFT": "0"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.1,
+          "ab_per_s": 75.686,
+          "gpu_span_s": 4.76,
+          "transform_s": 0.25,
+          "fill_s": 2.16,
+          "region_s": 2.09,
+          "tiny_s": 0.1,
+          "resieve_s": 0.12,
+          "filter_s": 0.08,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 4, side-0 tail kernel 1, side-0 candidate region 1",
+          "knob": "rw16_gshift4",
+          "env": {
+            "GLAS_FILL_ROW_WINDOW": "16",
+            "GLAS_FILL_GATE_SHIFT": "4"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.7,
+          "ab_per_s": 67.719,
+          "gpu_span_s": 5.4,
+          "transform_s": 0.23,
+          "fill_s": 2.65,
+          "region_s": 2.26,
+          "tiny_s": 0.1,
+          "resieve_s": 0.11,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 1 x 78 blocks, 3092 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 0",
+          "knob": "fill_stage1",
+          "env": {
+            "GLAS_FILL_STAGE": "1"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 5.54,
+          "ab_per_s": 69.675,
+          "gpu_span_s": 5.27,
+          "transform_s": 0.24,
+          "fill_s": 2.39,
+          "region_s": 2.37,
+          "tiny_s": 0.1,
+          "resieve_s": 0.12,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 1 x 78 blocks, 3092 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 0",
+          "knob": "fill_owners2",
+          "env": {
+            "GLAS_FILL_OWNERS": "2"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 386,
+          "overflows": 0,
+          "steady_s": 4.88,
+          "ab_per_s": 79.098,
+          "gpu_span_s": 4.45,
+          "transform_s": 0.22,
+          "fill_s": 2.07,
+          "region_s": 1.9,
+          "tiny_s": 0.1,
+          "resieve_s": 0.11,
+          "filter_s": 0.07,
+          "slots_line": "# GPU slots: 1, chunk 2^28, 4.79 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 1",
+          "knob": "fill_pair1024",
+          "env": {
+            "GLAS_FILL_PAIR_SLOTS": "1024"
+          }
+        },
+        {
+          "rc": 0,
+          "nq": 17,
+          "ab_unique": 385,
+          "overflows": 0,
+          "steady_s": 14.12,
+          "ab_per_s": 27.266,
+          "gpu_span_s": 13.87,
+          "transform_s": 0.3,
+          "fill_s": 13.59,
+          "region_s": 2.48,
+          "tiny_s": 0.56,
+          "resieve_s": 0.5,
+          "filter_s": 0.39,
+          "slots_line": "# GPU slots: 2, chunk 2^26, 2.24 GB per slot, fill stage 0 x 0 blocks, 0 of 2048 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 0, side-0 candidate region 1",
+          "knob": "fill_carry1",
+          "env": {
+            "GLAS_FILL_CARRY": "1"
+          }
+        }
+      ]
+    },
+    "confirmations": {
+      "c210_lpb33_34": {
+        "rw16": {
+          "reps": [
+            {
+              "rep": 1,
+              "ab_unique": 1119,
+              "overflows": 0,
+              "steady_s": 13.9,
+              "ab_per_s": 80.504,
+              "gpu_span_s": 12.53,
+              "fill_s": 5.93,
+              "region_s": 5.26
+            },
+            {
+              "rep": 2,
+              "ab_unique": 1120,
+              "overflows": 0,
+              "steady_s": 14.17,
+              "ab_per_s": 79.04,
+              "gpu_span_s": 12.9,
+              "fill_s": 5.99,
+              "region_s": 5.49
+            }
+          ],
+          "mean_ab_per_s": 79.772,
+          "mean_steady_s": 14.035,
+          "mean_gpu_span_s": 12.715,
+          "mean_fill_s": 5.96,
+          "mean_region_s": 5.375
+        },
+        "default_rw0": {
+          "reps": [
+            {
+              "rep": 1,
+              "ab_unique": 1120,
+              "overflows": 0,
+              "steady_s": 13.97,
+              "ab_per_s": 80.172,
+              "gpu_span_s": 12.61,
+              "fill_s": 5.67,
+              "region_s": 5.52
+            },
+            {
+              "rep": 2,
+              "ab_unique": 1120,
+              "overflows": 0,
+              "steady_s": 13.76,
+              "ab_per_s": 81.395,
+              "gpu_span_s": 12.46,
+              "fill_s": 5.62,
+              "region_s": 5.43
+            }
+          ],
+          "mean_ab_per_s": 80.784,
+          "mean_steady_s": 13.865,
+          "mean_gpu_span_s": 12.535,
+          "mean_fill_s": 5.645,
+          "mean_region_s": 5.475
+        },
+        "rw8_lean_b6": {
+          "reps": [
+            {
+              "rep": 1,
+              "ab_unique": 1119,
+              "overflows": 0,
+              "steady_s": 13.48,
+              "ab_per_s": 83.012,
+              "gpu_span_s": 12.02,
+              "fill_s": 5.5,
+              "region_s": 5.16
+            },
+            {
+              "rep": 2,
+              "ab_unique": 1119,
+              "overflows": 0,
+              "steady_s": 14.1,
+              "ab_per_s": 79.362,
+              "gpu_span_s": 12.83,
+              "fill_s": 5.87,
+              "region_s": 5.54
+            }
+          ],
+          "mean_ab_per_s": 81.187,
+          "mean_steady_s": 13.79,
+          "mean_gpu_span_s": 12.425,
+          "mean_fill_s": 5.685,
+          "mean_region_s": 5.35
+        }
+      }
+    }
+  },
+  "check3_c230_vram_fit_and_opt3_smoke": [
+    {
+      "label": "c230_stock_hmr0",
+      "rc": 0,
+      "fb_entries": [
+        49881618,
+        81587782
+      ],
+      "nq": 5,
+      "wall_s": 11.229,
+      "startup_s": 4.41,
+      "steady_s": 6.68,
+      "ab_unique": 10,
+      "ab_per_s": 1.497,
+      "overflows": 0,
+      "gpu_span_s": 6.54,
+      "transform_s": 0.19,
+      "fill_s": 4.44,
+      "region_s": 0.54,
+      "tiny_s": 0.19,
+      "resieve_s": 0.08,
+      "filter_s": 1.07,
+      "ecm_s": 0.06,
+      "thr_process_s": 0.81,
+      "cof_host": 1113,
+      "cof_device": 262,
+      "slots_line": "# GPU slots: 1, chunk 2^24, 3.68 GB per slot, fill stage 0 x 0 blocks, 0 of 512 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+    },
+    {
+      "label": "c230_opt_hmr0",
+      "rc": 0,
+      "fb_entries": [
+        49881618,
+        81587782
+      ],
+      "nq": 5,
+      "wall_s": 16.898,
+      "startup_s": 10.43,
+      "steady_s": 6.35,
+      "ab_unique": 10,
+      "ab_per_s": 1.575,
+      "overflows": 0,
+      "gpu_span_s": 6.21,
+      "transform_s": 0.18,
+      "fill_s": 4.52,
+      "region_s": 0.54,
+      "tiny_s": 0.17,
+      "resieve_s": 0.06,
+      "filter_s": 0.68,
+      "ecm_s": 0.07,
+      "thr_process_s": 0.79,
+      "cof_host": 1113,
+      "cof_device": 262,
+      "slots_line": "# GPU slots: 1, chunk 2^24, 3.68 GB per slot, fill stage 0 x 0 blocks, 0 of 512 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+    },
+    {
+      "label": "c230_opt_hmr1",
+      "rc": 0,
+      "fb_entries": [
+        49881618,
+        81587782
+      ],
+      "nq": 5,
+      "wall_s": 8.259,
+      "startup_s": 2.28,
+      "steady_s": 5.89,
+      "ab_unique": 10,
+      "ab_per_s": 1.698,
+      "overflows": 0,
+      "gpu_span_s": 5.75,
+      "transform_s": 0.19,
+      "fill_s": 4.56,
+      "region_s": 0.59,
+      "tiny_s": 0.2,
+      "resieve_s": 0.06,
+      "filter_s": 0.12,
+      "ecm_s": 0.07,
+      "thr_process_s": 0.89,
+      "cof_host": 1113,
+      "cof_device": 262,
+      "slots_line": "# GPU slots: 1, chunk 2^24, 3.68 GB per slot, fill stage 0 x 0 blocks, 0 of 512 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+    }
+  ]
+}

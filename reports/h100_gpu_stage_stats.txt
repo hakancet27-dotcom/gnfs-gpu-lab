@@ -1,0 +1,336 @@
+=== c210_chunk_2p24 (rc=0) ===
+[STDERR] # GPU init tables (16 threads): 0.81 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.09 s
+[STDERR] # GPU init malloc: 0.00 s
+[STDERR] # GPU init pinned: 0.01 s
+[STDERR] # GPU slots: 1, chunk 2^24, 1.42 GB per slot, fill stage 0 x 0 blocks, 0 of 512 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 2 sievers, 16 workers
+[STDERR] # Total 568 reports [0.010641s/r, 25.82r/sq] in 6.04 elapsed s [515.0% CPU]
+[STDERR] # GPU transform: 0.08 s
+[STDERR] # GPU fill: 1.88 s
+[STDERR] # GPU region: 0.48 s
+[STDERR] # GPU tiny: 0.20 s
+[STDERR] # GPU resieve_s: 0.87 s
+[STDERR] # GPU filter: 1.50 s
+[STDERR] # GPU ecm: 0.13 s
+[STDERR] # GPU bucket max 0: 2682 of 23360, entries 209103371
+[STDERR] # GPU bucket max 1: 20246 of 25088, entries 17427430448
+[STDERR] # GPU chunk span 3.54 s, covered 3.51 s, holes 0.03 s (0.77%)
+[STDERR] # GPU holes: 2619, sum 0.027 s, top (ms): 0.192 0.102 0.101 0.101 0.100 0.098 0.097 0.097 0.096 0.096
+[STDERR] # GPU slot tails (ms): 0.0
+[STDERR] # GPU siever states, 2 threads (in holes vs span):
+[STDERR] # GPU worker states, 16 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 568 reports [0.010641s/r, 25.82r/sq] in 6.04 elapsed s [515.0% CPU]
+[OUT_FOOTER] # Thread seconds: 6.91 sieve, 25.85 process
+[OUT_FOOTER] # Phases: 1.23 s startup, 4.81 s steady, 0.00 s tail, 22 special-q
+[OUT_FOOTER] # Cofactor candidates: 50858 host, 2644 device
+=== c210_chunk_2p28 (rc=0) ===
+[STDERR] # GPU init tables (16 threads): 0.71 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.10 s
+[STDERR] # GPU init malloc: 0.00 s
+[STDERR] # GPU init pinned: 0.11 s
+[STDERR] # GPU slots: 1, chunk 2^28, 4.87 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 2 sievers, 16 workers
+[STDERR] # Total 568 reports [0.007180s/r, 25.82r/sq] in 4.08 elapsed s [696.3% CPU]
+[STDERR] # GPU transform: 0.07 s
+[STDERR] # GPU fill: 0.84 s
+[STDERR] # GPU region: 0.29 s
+[STDERR] # GPU tiny: 0.02 s
+[STDERR] # GPU resieve_s: 0.07 s
+[STDERR] # GPU filter: 0.40 s
+[STDERR] # GPU ecm: 0.13 s
+[STDERR] # GPU bucket max 0: 2682 of 23360, entries 209103371
+[STDERR] # GPU bucket max 1: 20246 of 25088, entries 17427430448
+[STDERR] # GPU chunk span 1.31 s, covered 1.30 s, holes 0.01 s (0.89%)
+[STDERR] # GPU holes: 185, sum 0.012 s, top (ms): 0.435 0.431 0.349 0.329 0.324 0.323 0.316 0.316 0.316 0.315
+[STDERR] # GPU slot tails (ms): 0.0
+[STDERR] # GPU siever states, 2 threads (in holes vs span):
+[STDERR] # GPU worker states, 15 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 568 reports [0.007180s/r, 25.82r/sq] in 4.08 elapsed s [696.3% CPU]
+[OUT_FOOTER] # Thread seconds: 2.56 sieve, 23.79 process
+[OUT_FOOTER] # Phases: 1.22 s startup, 2.85 s steady, 0.00 s tail, 22 special-q
+[OUT_FOOTER] # Cofactor candidates: 39770 host, 13732 device
+=== c210_chunk_2p30 (rc=0) ===
+[STDERR] # GPU init tables (16 threads): 0.62 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.09 s
+[STDERR] # GPU init malloc: 0.00 s
+[STDERR] # GPU init pinned: 0.42 s
+[STDERR] # GPU slots: 1, chunk 2^30, 15.91 GB per slot, fill stage 0 x 0 blocks, 0 of 32768 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 2 sievers, 16 workers
+[STDERR] # Total 568 reports [0.007759s/r, 25.82r/sq] in 4.41 elapsed s [612.8% CPU]
+[STDERR] # GPU transform: 0.07 s
+[STDERR] # GPU fill: 0.85 s
+[STDERR] # GPU region: 0.26 s
+[STDERR] # GPU tiny: 0.01 s
+[STDERR] # GPU resieve_s: 0.04 s
+[STDERR] # GPU filter: 0.23 s
+[STDERR] # GPU ecm: 0.13 s
+[STDERR] # GPU bucket max 0: 2682 of 23360, entries 209103371
+[STDERR] # GPU bucket max 1: 20246 of 25088, entries 17427430448
+[STDERR] # GPU chunk span 1.28 s, covered 1.25 s, holes 0.04 s (2.96%)
+[STDERR] # GPU holes: 63, sum 0.038 s, top (ms): 1.648 1.610 1.481 1.477 1.470 1.463 1.401 1.381 1.380 1.327
+[STDERR] # GPU slot tails (ms): 0.0
+[STDERR] # GPU siever states, 2 threads (in holes vs span):
+[STDERR] # GPU worker states, 14 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 568 reports [0.007759s/r, 25.82r/sq] in 4.41 elapsed s [612.8% CPU]
+[OUT_FOOTER] # Thread seconds: 2.51 sieve, 23.19 process
+[OUT_FOOTER] # Phases: 1.45 s startup, 2.96 s steady, 0.00 s tail, 22 special-q
+[OUT_FOOTER] # Cofactor candidates: 38653 host, 14849 device
+=== c210_chunk_2p31 (rc=0) ===
+[STDERR] # GPU init tables (16 threads): 0.75 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.09 s
+[STDERR] # GPU init malloc: 0.00 s
+[STDERR] # GPU init pinned: 0.85 s
+[STDERR] # GPU slots: 1, chunk 2^31, 30.64 GB per slot, fill stage 0 x 0 blocks, 0 of 65536 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 2 sievers, 16 workers
+[STDERR] # Total 568 reports [0.008931s/r, 25.82r/sq] in 5.07 elapsed s [545.9% CPU]
+[STDERR] # GPU transform: 0.07 s
+[STDERR] # GPU fill: 0.90 s
+[STDERR] # GPU region: 0.26 s
+[STDERR] # GPU tiny: 0.01 s
+[STDERR] # GPU resieve_s: 0.03 s
+[STDERR] # GPU filter: 0.03 s
+[STDERR] # GPU ecm: 0.13 s
+[STDERR] # GPU bucket max 0: 2682 of 23360, entries 209103371
+[STDERR] # GPU bucket max 1: 20246 of 25088, entries 17427430448
+[STDERR] # GPU chunk span 1.41 s, covered 1.31 s, holes 0.10 s (7.01%)
+[STDERR] # GPU holes: 43, sum 0.099 s, top (ms): 3.732 3.500 3.385 3.265 3.225 3.160 3.141 3.138 3.074 2.988
+[STDERR] # GPU slot tails (ms): 0.0
+[STDERR] # GPU siever states, 2 threads (in holes vs span):
+[STDERR] # GPU worker states, 13 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 568 reports [0.008931s/r, 25.82r/sq] in 5.07 elapsed s [545.9% CPU]
+[OUT_FOOTER] # Thread seconds: 2.75 sieve, 22.44 process
+[OUT_FOOTER] # Phases: 2.00 s startup, 3.08 s steady, 0.00 s tail, 22 special-q
+[OUT_FOOTER] # Cofactor candidates: 37041 host, 16461 device
+=== c230_stock_hmr0 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 1.26 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.27 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.86 s
+[STDERR] # GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 9 sievers, 26 workers
+[STDERR] # Total 63 reports [0.159100s/r, 4.20r/sq] in 10.02 elapsed s [752.9% CPU]
+[STDERR] # GPU transform: 0.63 s
+[STDERR] # GPU fill: 1.73 s
+[STDERR] # GPU region: 0.56 s
+[STDERR] # GPU tiny: 0.33 s
+[STDERR] # GPU resieve_s: 0.43 s
+[STDERR] # GPU filter: 0.74 s
+[STDERR] # GPU ecm: 0.00 s
+[STDERR] # GPU bucket max 0: 1049 of 26048, entries 42668409
+[STDERR] # GPU bucket max 1: 21902 of 27072, entries 11296128457
+[STDERR] # GPU chunk span 0.85 s, covered 0.85 s, holes 0.00 s (0.03%)
+[STDERR] # GPU holes: 2, sum 0.000 s, top (ms): 0.217 0.012
+[STDERR] # GPU slot tails (ms): 125.9 58.8 0.0 23.2 135.5 14.3 19.1 107.8
+[STDERR] # GPU siever states, 9 threads (in holes vs span):
+[STDERR] # GPU worker states, 25 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 63 reports [0.159100s/r, 4.20r/sq] in 10.02 elapsed s [752.9% CPU]
+[OUT_FOOTER] # Thread seconds: 7.05 sieve, 3.41 process
+[OUT_FOOTER] # Phases: 8.92 s startup, 1.10 s steady, 0.00 s tail, 15 special-q
+[OUT_FOOTER] # Cofactor candidates: 4537 host, 0 device
+=== c230_stock_hmr1 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 1.16 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.26 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.87 s
+[STDERR] # GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 9 sievers, 26 workers
+[STDERR] # Total 63 reports [0.069061s/r, 4.20r/sq] in 4.35 elapsed s [305.1% CPU]
+[STDERR] # GPU transform: 0.57 s
+[STDERR] # GPU fill: 1.69 s
+[STDERR] # GPU region: 0.55 s
+[STDERR] # GPU tiny: 0.43 s
+[STDERR] # GPU resieve_s: 0.52 s
+[STDERR] # GPU filter: 0.29 s
+[STDERR] # GPU ecm: 0.10 s
+[STDERR] # GPU bucket max 0: 1049 of 26048, entries 42668409
+[STDERR] # GPU bucket max 1: 21902 of 27072, entries 11296128457
+[STDERR] # GPU chunk span 0.84 s, covered 0.84 s, holes 0.00 s (0.03%)
+[STDERR] # GPU holes: 1, sum 0.000 s, top (ms): 0.257
+[STDERR] # GPU slot tails (ms): 2.7 126.2 160.7 57.2 0.0 9.1 73.0 187.4
+[STDERR] # GPU siever states, 9 threads (in holes vs span):
+[STDERR] # GPU worker states, 25 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 63 reports [0.069061s/r, 4.20r/sq] in 4.35 elapsed s [305.1% CPU]
+[OUT_FOOTER] # Thread seconds: 6.87 sieve, 3.69 process
+[OUT_FOOTER] # Phases: 3.06 s startup, 1.29 s steady, 0.00 s tail, 15 special-q
+[OUT_FOOTER] # Cofactor candidates: 4171 host, 366 device
+=== c230_opt_hmr0 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 1.42 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.26 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.86 s
+[STDERR] # GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 9 sievers, 26 workers
+[STDERR] # Total 63 reports [0.164661s/r, 4.20r/sq] in 10.37 elapsed s [730.2% CPU]
+[STDERR] # GPU transform: 0.61 s
+[STDERR] # GPU fill: 1.55 s
+[STDERR] # GPU region: 0.55 s
+[STDERR] # GPU tiny: 0.34 s
+[STDERR] # GPU resieve_s: 0.41 s
+[STDERR] # GPU filter: 1.04 s
+[STDERR] # GPU ecm: 0.09 s
+[STDERR] # GPU bucket max 0: 1049 of 26048, entries 42668409
+[STDERR] # GPU bucket max 1: 21902 of 27072, entries 11296128457
+[STDERR] # GPU chunk span 0.84 s, covered 0.84 s, holes 0.00 s (0.03%)
+[STDERR] # GPU holes: 1, sum 0.000 s, top (ms): 0.294
+[STDERR] # GPU slot tails (ms): 58.0 3.5 29.2 0.0 3.5 131.2 77.1 88.8
+[STDERR] # GPU siever states, 9 threads (in holes vs span):
+[STDERR] # GPU worker states, 21 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 63 reports [0.164661s/r, 4.20r/sq] in 10.37 elapsed s [730.2% CPU]
+[OUT_FOOTER] # Thread seconds: 6.96 sieve, 3.38 process
+[OUT_FOOTER] # Phases: 9.02 s startup, 1.35 s steady, 0.00 s tail, 15 special-q
+[OUT_FOOTER] # Cofactor candidates: 4171 host, 366 device
+=== c230_opt_hmr1 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 1.53 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.27 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.87 s
+[STDERR] # GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 9 sievers, 26 workers
+[STDERR] # Total 63 reports [0.075195s/r, 4.20r/sq] in 4.74 elapsed s [343.1% CPU]
+[STDERR] # GPU transform: 0.57 s
+[STDERR] # GPU fill: 1.65 s
+[STDERR] # GPU region: 0.57 s
+[STDERR] # GPU tiny: 0.36 s
+[STDERR] # GPU resieve_s: 0.48 s
+[STDERR] # GPU filter: 0.27 s
+[STDERR] # GPU ecm: 0.10 s
+[STDERR] # GPU bucket max 0: 1049 of 26048, entries 42668409
+[STDERR] # GPU bucket max 1: 21902 of 27072, entries 11296128457
+[STDERR] # GPU chunk span 0.83 s, covered 0.83 s, holes 0.00 s (0.03%)
+[STDERR] # GPU holes: 2, sum 0.000 s, top (ms): 0.262 0.011
+[STDERR] # GPU slot tails (ms): 4.2 59.7 126.9 0.0 61.5 53.9 35.4 188.1
+[STDERR] # GPU siever states, 9 threads (in holes vs span):
+[STDERR] # GPU worker states, 25 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 63 reports [0.075195s/r, 4.20r/sq] in 4.74 elapsed s [343.1% CPU]
+[OUT_FOOTER] # Thread seconds: 6.94 sieve, 3.68 process
+[OUT_FOOTER] # Phases: 3.44 s startup, 1.30 s steady, 0.00 s tail, 15 special-q
+[OUT_FOOTER] # Cofactor candidates: 4171 host, 366 device
+=== rsa250_stock_hmr0 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 2.13 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.43 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.65 s
+[STDERR] # GPU slots: 6, chunk 2^28, 9.27 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 7 sievers, 26 workers
+[STDERR] # Total 128 reports [0.141861s/r, 42.67r/sq] in 18.16 elapsed s [809.5% CPU]
+[STDERR] # GPU transform: 0.09 s
+[STDERR] # GPU fill: 1.01 s
+[STDERR] # GPU region: 0.31 s
+[STDERR] # GPU tiny: 0.15 s
+[STDERR] # GPU resieve_s: 0.30 s
+[STDERR] # GPU filter: 0.72 s
+[STDERR] # GPU ecm: 0.00 s
+[STDERR] # GPU bucket max 0: 1171 of 25088, entries 79731992
+[STDERR] # GPU bucket max 1: 20305 of 25088, entries 10319518790
+[STDERR] # GPU chunk span 0.86 s, covered 0.86 s, holes 0.00 s (0.05%)
+[STDERR] # GPU holes: 14, sum 0.000 s, top (ms): 0.265 0.013 0.013 0.013 0.012 0.012 0.012 0.012 0.012 0.011
+[STDERR] # GPU slot tails (ms): 131.4 109.1 0.0 - - -
+[STDERR] # GPU siever states, 7 threads (in holes vs span):
+[STDERR] # GPU worker states, 23 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 128 reports [0.141861s/r, 42.67r/sq] in 18.16 elapsed s [809.5% CPU]
+[OUT_FOOTER] # Thread seconds: 2.34 sieve, 10.97 process
+[OUT_FOOTER] # Phases: 13.58 s startup, 4.57 s steady, 0.00 s tail, 3 special-q
+[OUT_FOOTER] # Cofactor candidates: 12909 host, 0 device
+=== rsa250_stock_hmr1 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 2.06 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.42 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.65 s
+[STDERR] # GPU slots: 6, chunk 2^28, 9.27 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 7 sievers, 26 workers
+[STDERR] # Total 128 reports [0.084435s/r, 42.67r/sq] in 10.81 elapsed s [245.6% CPU]
+[STDERR] # GPU transform: 0.11 s
+[STDERR] # GPU fill: 0.92 s
+[STDERR] # GPU region: 0.33 s
+[STDERR] # GPU tiny: 0.11 s
+[STDERR] # GPU resieve_s: 0.36 s
+[STDERR] # GPU filter: 0.23 s
+[STDERR] # GPU ecm: 0.11 s
+[STDERR] # GPU bucket max 0: 1171 of 25088, entries 79731992
+[STDERR] # GPU bucket max 1: 20305 of 25088, entries 10319518790
+[STDERR] # GPU chunk span 0.85 s, covered 0.85 s, holes 0.00 s (0.05%)
+[STDERR] # GPU holes: 15, sum 0.000 s, top (ms): 0.297 0.012 0.012 0.011 0.011 0.011 0.011 0.011 0.011 0.011
+[STDERR] # GPU slot tails (ms): 0.0 125.1 123.2 - - -
+[STDERR] # GPU siever states, 7 threads (in holes vs span):
+[STDERR] # GPU worker states, 22 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 128 reports [0.084435s/r, 42.67r/sq] in 10.81 elapsed s [245.6% CPU]
+[OUT_FOOTER] # Thread seconds: 2.31 sieve, 10.36 process
+[OUT_FOOTER] # Phases: 4.38 s startup, 6.43 s steady, 0.00 s tail, 3 special-q
+[OUT_FOOTER] # Cofactor candidates: 8689 host, 4220 device
+=== rsa250_opt_hmr0 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 2.08 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.43 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.65 s
+[STDERR] # GPU slots: 6, chunk 2^28, 9.27 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 7 sievers, 26 workers
+[STDERR] # Total 128 reports [0.157884s/r, 42.67r/sq] in 20.21 elapsed s [732.9% CPU]
+[STDERR] # GPU transform: 0.09 s
+[STDERR] # GPU fill: 0.98 s
+[STDERR] # GPU region: 0.37 s
+[STDERR] # GPU tiny: 0.14 s
+[STDERR] # GPU resieve_s: 0.33 s
+[STDERR] # GPU filter: 0.91 s
+[STDERR] # GPU ecm: 0.12 s
+[STDERR] # GPU bucket max 0: 1171 of 25088, entries 79731992
+[STDERR] # GPU bucket max 1: 20305 of 25088, entries 10319518790
+[STDERR] # GPU chunk span 0.83 s, covered 0.83 s, holes 0.00 s (0.03%)
+[STDERR] # GPU holes: 2, sum 0.000 s, top (ms): 0.268 0.013
+[STDERR] # GPU slot tails (ms): 2.4 0.0 60.4 - - -
+[STDERR] # GPU siever states, 7 threads (in holes vs span):
+[STDERR] # GPU worker states, 21 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 128 reports [0.157884s/r, 42.67r/sq] in 20.21 elapsed s [732.9% CPU]
+[OUT_FOOTER] # Thread seconds: 2.45 sieve, 9.33 process
+[OUT_FOOTER] # Phases: 13.67 s startup, 6.54 s steady, 0.00 s tail, 3 special-q
+[OUT_FOOTER] # Cofactor candidates: 8563 host, 4346 device
+=== rsa250_opt_hmr1 (rc=0) ===
+[STDERR] # GPU init tables (26 threads): 1.83 s
+[STDERR] # GPU init context wait: 0.00 s
+[STDERR] # GPU init fb: 0.42 s
+[STDERR] # GPU init malloc: 0.01 s
+[STDERR] # GPU init pinned: 0.65 s
+[STDERR] # GPU slots: 6, chunk 2^28, 9.27 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1
+[STDERR] # Threads: 7 sievers, 26 workers
+[STDERR] # Total 128 reports [0.082747s/r, 42.67r/sq] in 10.59 elapsed s [229.7% CPU]
+[STDERR] # GPU transform: 0.08 s
+[STDERR] # GPU fill: 0.92 s
+[STDERR] # GPU region: 0.36 s
+[STDERR] # GPU tiny: 0.14 s
+[STDERR] # GPU resieve_s: 0.32 s
+[STDERR] # GPU filter: 0.24 s
+[STDERR] # GPU ecm: 0.12 s
+[STDERR] # GPU bucket max 0: 1171 of 25088, entries 79731992
+[STDERR] # GPU bucket max 1: 20305 of 25088, entries 10319518790
+[STDERR] # GPU chunk span 0.83 s, covered 0.83 s, holes 0.00 s (0.04%)
+[STDERR] # GPU holes: 4, sum 0.000 s, top (ms): 0.271 0.012 0.012 0.011
+[STDERR] # GPU slot tails (ms): 27.1 100.4 0.0 - - -
+[STDERR] # GPU siever states, 7 threads (in holes vs span):
+[STDERR] # GPU worker states, 24 threads (in holes vs span):
+[STDERR] # GPU top hole states (siever-ms per state):
+[OUT_FOOTER] # Total 128 reports [0.082747s/r, 42.67r/sq] in 10.59 elapsed s [229.7% CPU]
+[OUT_FOOTER] # Thread seconds: 2.37 sieve, 10.30 process
+[OUT_FOOTER] # Phases: 4.16 s startup, 6.43 s steady, 0.00 s tail, 3 special-q
+[OUT_FOOTER] # Cofactor candidates: 8566 host, 4343 device

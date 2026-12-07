@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>GNFS GPU Lab — RTX 5060 Eleme &amp; Optimizasyon Konsolu</title>
+  <link rel="stylesheet" href="/static/tokens.css?v=2">
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="5" height="5" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="9" y="2" width="5" height="5" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="2" y="9" width="5" height="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 11.5h5M11.5 9v5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span>GNFS GPU Lab</span>
+    </div>
+
+    <nav class="nav-views" aria-label="Ana görünümler">
+      <button type="button" class="nav-btn" data-view="ladder" aria-current="page">Merdiven &amp; VRAM</button>
+      <button type="button" class="nav-btn" data-view="poly">Polinom &amp; Murphy-E</button>
+      <button type="button" class="nav-btn" data-view="sampling">Q-Sampling</button>
+      <button type="button" class="nav-btn" data-view="params">Bulut GPU</button>
+      <button type="button" class="nav-btn" data-view="math">Matematik &amp; Modeller</button>
+      <button type="button" class="nav-btn" data-view="journal">Çalışma Günlüğü</button>
+    </nav>
+
+    <div class="topbar-controls">
+      <div class="telemetry-pill" aria-live="polite">
+        <span id="gpu-dot" class="telemetry-dot" aria-hidden="true"></span>
+        <span id="gpu-pill-text" class="mono">RTX 5060: yükleniyor...</span>
+        <span id="gpu-pill-detail" class="telemetry-detail mono"></span>
+        <button type="button" id="toggle-telemetry-btn" class="icon-btn" style="min-height:26px;padding:0 8px;">Duraklat</button>
+      </div>
+      <button type="button" id="open-guide-btn" class="icon-btn" aria-label="Kullanım kılavuzu ve terimler sözlüğü">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M6.3 6.2a1.8 1.8 0 0 1 3.4.7c0 1.2-1.7 1.4-1.7 2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="8" cy="12" r="0.8" fill="currentColor"/>
+        </svg>
+        <span>Rehber</span>
+      </button>
+      <button type="button" id="theme-toggle-btn" class="icon-btn" aria-label="Temayı değiştir">Tema: Sistem</button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <div class="workspace">
+      <!-- VIEW 1: LADDER & VRAM WALL -->
+      <section id="view-ladder" class="view-panel">
+        <details class="view-guide">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 4.8v.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Bu ekran ne işe yarar? Sayıları nasıl okumalıyım?</span>
+          </summary>
+          <div class="view-guide-body">
+            <ul>
+              <li><strong>Amaç:</strong> 8 GB RTX 5060 kartımızın kaç haneli RSA sayılarına (<button type="button" class="term-link" data-glossary="Basamak (c150–c240)">c150–c240</button>) kadar sorunsuz çalıştığını görmek.</li>
+              <li><strong>Grafiği okuma:</strong> Üstteki mavi çizgi GPU hızı (<button type="button" class="term-link" data-glossary="ab/s">ab/s</button> — yüksek olan iyi), alttaki çubuklar ise kullanılan GPU belleğidir (kırmızı çizgi fiziksel 7.96 GiB sınırını gösterir).</li>
+              <li><strong>Ne yapmalı?</strong> Tablodan herhangi bir basamağa (örneğin <code>c230</code> veya <code>c240</code>) tıklayın; sağ panelde o basamağın sade Türkçe yorumu açılır.</li>
+            </ul>
+          </div>
+        </details>
+        <div class="milestone-strip" aria-label="Doğrulanmış merdiven özeti">
+          <div class="milestone-cell">
+            <div class="milestone-label">Doğrulanan Basamak</div>
+            <div id="ms-passed" class="milestone-val num">—</div>
+            <div class="milestone-note">c150 – c230 (RSA-768 dahil)</div>
+          </div>
+          <div class="milestone-cell">
+            <div class="milestone-label">En Yüksek Başarılı</div>
+            <div id="ms-max-pass" class="milestone-val num">—</div>
+            <div id="ms-max-pass-note" class="milestone-note">0 overflow, native teyitli</div>
+          </div>
+          <div class="milestone-cell">
+            <div class="milestone-label">Tepe GPU Hızlanması</div>
+            <div id="ms-speedup" class="milestone-val num">—</div>
+            <div class="milestone-note">CPU las karşısında (ab/s)</div>
+          </div>
+          <div class="milestone-cell">
+            <div class="milestone-label">Fiziksel VRAM Duvarı</div>
+            <div id="ms-wall" class="milestone-val num" style="color:var(--status-fail)">—</div>
+            <div id="ms-wall-note" class="milestone-note">slot ihtiyacı vs bütçe</div>
+          </div>
+        </div>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h1 class="panel-title">Ölçekleme Eğrisi: Eleme Hızı ve Fiziksel VRAM</h1>
+              <p class="panel-subtitle">İncelemek istediğiniz basamağa tıklayın veya ok tuşlarıyla gezinin; sağ panelde ham GLAS istatistikleri açılır.</p>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:var(--accent-gpu)"></span>glas-gpu (ab/s)</span>
+              <span class="legend-item"><span class="swatch" style="border-top:2px dashed var(--accent-cpu);height:0"></span>las CPU (ab/s)</span>
+              <span class="legend-item"><span class="swatch-box" style="background:var(--accent-gpu)"></span>Native VRAM Peak</span>
+              <span class="legend-item"><span class="swatch-box" style="background:var(--status-fail)"></span>Duvar / Hata</span>
+            </div>
+          </div>
+          <div class="panel-body compact">
+            <div class="chart-stage">
+              <svg id="ladder-svg" class="chart-svg" role="img" aria-label="c150 ile c240 arası GPU verimi ve VRAM kullanım grafiği"></svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Basamak Sonuç Tablosu</h2>
+              <p class="panel-subtitle">Tüm veriler doğrudan WSL ladder_results.csv ve native Windows nvidia-smi.exe kayıtlarından okunur.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="refresh-ladder-btn" class="btn btn-sm">Yenile</button>
+              <button type="button" id="open-native-vram-btn" class="btn btn-sm">Native 1 Hz Logu Gör</button>
+            </div>
+          </div>
+          <div id="ladder-table-wrap" class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="ladder-table-cap">
+            <table class="data-table">
+              <caption id="ladder-table-cap">c150 - c240 merdiven testi sonuçları</caption>
+              <thead>
+                <tr>
+                  <th><button type="button" class="sort-btn" data-sort="basamak">Basamak</button></th>
+                  <th>Derece</th>
+                  <th>Overflow</th>
+                  <th>GPU Slot</th>
+                  <th><button type="button" class="sort-btn" data-sort="vram_headroom_gb">Boş VRAM</button></th>
+                  <th><button type="button" class="sort-btn" data-sort="cpu_unique_rels_s">CPU ab/s</button></th>
+                  <th><button type="button" class="sort-btn" data-sort="gpu_unique_rels_s">GPU ab/s</button></th>
+                  <th>Oran</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="ladder-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: POLYNOMIAL & MURPHY-E -->
+      <section id="view-poly" class="view-panel" hidden>
+        <details class="view-guide">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 4.8v.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Polinom nedir, Murphy-E puanı ne anlama gelir?</span>
+          </summary>
+          <div class="view-guide-body">
+            <ul>
+              <li><strong>Polinom (.poly):</strong> Çarpanlarına ayrılacak sayıyı GPU'nun hızlı işleyebileceği küçük bir denklem çiftine dönüştüren reçetedir.</li>
+              <li><strong><button type="button" class="term-link" data-glossary="Murphy-E">Murphy-E</button>:</strong> Polinomun kalite puanıdır — sayı büyüdükçe sonraki GPU eleme aşaması o kadar hızlı biter.</li>
+              <li><strong>Hızlı deneme:</strong> Soldan <code>rsa240.poly</code> seçip sağda varsayılan ayarlarla <strong>Murphy-E hesapla</strong> düğmesine basarak 1 saniyede test edebilirsiniz.</li>
+            </ul>
+          </div>
+        </details>
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h1 class="panel-title">Polinom Kütüphanesi</h1>
+                <p class="panel-subtitle">Kayıtlı ve üretilmiş CADO .poly dosyalarını seçip inceleyin.</p>
+              </div>
+              <button type="button" id="refresh-polys-btn" class="btn btn-sm">Listeyi Güncelle</button>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Polinom dosyaları listesi" style="max-block-size:380px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Dosya</th>
+                    <th>Kaynak</th>
+                    <th>Basamak</th>
+                    <th>Deg</th>
+                    <th>Skew</th>
+                  </tr>
+                </thead>
+                <tbody id="poly-tbody"></tbody>
+              </table>
+            </div>
+            <div class="panel-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="kv-k">Seçili Polinom İçeriği</span>
+                <button type="button" id="load-poly-to-murphy-btn" class="btn btn-sm">Murphy-E Formuna Aktar</button>
+              </div>
+              <pre id="poly-preview" class="code-box mono">Soldan bir .poly dosyası seçin.</pre>
+            </div>
+          </section>
+
+          <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Gerçek CADO Alpha &amp; Murphy-E Hesaplayıcı</h2>
+                  <p class="panel-subtitle">WSL içindeki CADO alpha ikilisi ve Dickman rho integrasyonu ile canlı skor üretir.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <form id="murphy-form" class="form-grid">
+                  <div class="field full">
+                    <label for="me-poly-select">Polinom Dosyası</label>
+                    <select id="me-poly-select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="me-bf">Cebirsel Sınır (Bf)</label>
+                    <input id="me-bf" type="text" class="mono" value="2.1e9">
+                    <small class="field-hint">Cebirsel taraftaki asal sınırı (varsayılan RSA-240 değeri: 2.1e9).</small>
+                  </div>
+                  <div class="field">
+                    <label for="me-bg">Rasyonel Sınır (Bg)</label>
+                    <input id="me-bg" type="text" class="mono" value="1.8e9">
+                    <small class="field-hint">Rasyonel taraftaki asal sınırı (varsayılan: 1.8e9).</small>
+                  </div>
+                  <div class="field">
+                    <label for="me-area">Eleme Alanı (Area)</label>
+                    <input id="me-area" type="text" class="mono" value="2.4e19">
+                    <small class="field-hint">Tarama yapılacak ızgara alanı; varsayılan 2.4e19 bırakabilirsiniz.</small>
+                  </div>
+                  <div class="field">
+                    <label for="me-samples">Örnek Noktası (K)</label>
+                    <input id="me-samples" type="number" class="mono" value="1000" min="100" max="10000">
+                    <small class="field-hint">İntegral hassasiyeti (1000 hem hızlı hem %0.1 doğruluktadır).</small>
+                  </div>
+                  <div class="field full">
+                    <button type="submit" id="me-submit-btn" class="btn btn-primary">Murphy-E hesapla</button>
+                  </div>
+                </form>
+                <div id="me-result" style="margin-top:var(--space-3);"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Zaman Sınırlı Polyselect + Ropt Başlat</h2>
+                  <p class="panel-subtitle">Yeni bir N (veya rastgele yarı-asal) için skew'lu CADO polinomu üretir.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <form id="ps-form" class="form-grid">
+                  <div class="field">
+                    <label for="ps-digits">Basamak Sayısı</label>
+                    <input id="ps-digits" type="number" class="mono" value="190" min="80" max="260">
+                    <small class="field-hint">Üretilecek test sayısının hane sayısı (örn. 150–210).</small>
+                  </div>
+                  <div class="field">
+                    <label for="ps-degree">Derece (<button type="button" class="term-link" data-glossary="Derece (deg)">degree</button>)</label>
+                    <select id="ps-degree">
+                      <option value="4">4</option>
+                      <option value="5" selected>5</option>
+                      <option value="6">6</option>
+                    </select>
+                    <small class="field-hint">150–200 hane için 5, 210+ hane için 6 seçin.</small>
+                  </div>
+                  <div class="field">
+                    <label for="ps-p">P Limiti</label>
+                    <input id="ps-p" type="number" class="mono" value="100000" min="1000" max="2000000">
+                    <small class="field-hint">100.000 hızlı test içindir; 10M gibi dev değerler 15 dk sürebilir.</small>
+                  </div>
+                  <div class="field">
+                    <label for="ps-admax">admax</label>
+                    <input id="ps-admax" type="number" class="mono" value="8000" min="500" max="200000">
+                    <small class="field-hint">Başkatsayı tarama genişliği (8000 hızlı sonuç verir).</small>
+                  </div>
+                  <div class="field full">
+                    <label for="ps-n">Özel N (boşsa dengeli yarı-asal üretilir)</label>
+                    <input id="ps-n" type="text" class="mono" placeholder="İsteğe bağlı ondalık N">
+                  </div>
+                  <div class="field">
+                    <label for="ps-name">Çıktı Dosya Adı</label>
+                    <input id="ps-name" type="text" class="mono" value="lab_custom">
+                  </div>
+                  <div class="field">
+                    <label for="ps-timeout">Zaman Sınırı (sn)</label>
+                    <input id="ps-timeout" type="number" class="mono" value="240" min="30" max="1200">
+                  </div>
+                  <div class="field full">
+                    <button type="submit" class="btn btn-primary">Polyselect başlat</button>
+                  </div>
+                </form>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Q-SAMPLING & BENCHMARK -->
+      <section id="view-sampling" class="view-panel" hidden>
+        <details class="view-guide">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 4.8v.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Q-Sampling nasıl çalışır? Hangi değerleri değiştirmeliyim?</span>
+          </summary>
+          <div class="view-guide-body">
+            <ul>
+              <li><strong>Ne yapar?</strong> Tüm sayıyı bitirmek yerine baştan, ortadan ve sondan sadece birkaç küçük dilim (<button type="button" class="term-link" data-glossary="Q-Sampling (Special-q)">special-q</button>) deneyerek GPU hızını (<button type="button" class="term-link" data-glossary="ab/s">ab/s</button>) ölçer.</li>
+              <li><strong>Güvenli başlangıç:</strong> <code>c195.poly</code> + <code>c195</code> + blok başına <code>q = 3</code> veya <code>5</code> seçin; ~10 saniyede tamamlanır.</li>
+              <li><strong><button type="button" class="term-link" data-glossary="lambda0 / lambda1">lambda0 / lambda1</button>:</strong> Parametre seti seçtiğinizde güvenli oran otomatik doldurulur, elle oynamanız gerekmez.</li>
+            </ul>
+          </div>
+        </details>
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h1 class="panel-title">Özel-q Örnekleme ve GPU/CPU Kıyaslama</h1>
+                <p class="panel-subtitle">Tek-rejim disipliniyle low / mid / high bloklarından ab_unique/s ölçer.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <form id="qs-form" class="form-grid">
+                <div class="field full">
+                  <label for="qs-poly">Polinom Dosyası</label>
+                  <select id="qs-poly"></select>
+                </div>
+                <div class="field">
+                  <label for="qs-preset">CADO Parametre Seti</label>
+                  <select id="qs-preset"></select>
+                </div>
+                <div class="field">
+                  <label for="qs-siever">Eleme Motoru</label>
+                  <select id="qs-siever">
+                    <option value="glas" selected>glas-gpu (RTX 5060 CUDA)</option>
+                    <option value="las">las (CPU Referans)</option>
+                    <option value="both">Her İkisi (GPU + CPU)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="qs-nq">Blok Başına q (n_per_block)</label>
+                  <input id="qs-nq" type="number" class="mono" value="5" min="1" max="45">
+                  <small class="field-hint">3 bloktan kaçar örnek alınacağı (3–5 hızlı test, 15 merdiven standardı).</small>
+                </div>
+                <div class="field">
+                  <label for="qs-threads">CPU İş Parçacığı</label>
+                  <input id="qs-threads" type="number" class="mono" value="8" min="1" max="16">
+                  <small class="field-hint">GPU besleme ve cofac için paralel CPU çekirdek sayısı.</small>
+                </div>
+                <div class="field">
+                  <label for="qs-lam0"><button type="button" class="term-link" data-glossary="lambda0 / lambda1">lambda0</button> (mfb0 / lpb0 korumalı)</label>
+                  <input id="qs-lam0" type="number" step="0.01" class="mono">
+                  <small class="field-hint">Boş bırakılırsa glas.cpp taşma hatası çıkar; otomatik değer güvenlidir.</small>
+                </div>
+                <div class="field">
+                  <label for="qs-lam1"><button type="button" class="term-link" data-glossary="lambda0 / lambda1">lambda1</button> (mfb1 / lpb1 korumalı)</label>
+                  <input id="qs-lam1" type="number" step="0.01" class="mono">
+                  <small class="field-hint">Cebirsel taraf eşik çarpanı (otomatik doldurulur).</small>
+                </div>
+                <div id="qs-guard-banner" class="alert-banner full">
+                  <span>Parametre dosyasında lambda eksikse glas.cpp (+0.3) şişirmesini önlemek için standart <strong>mfb / lpb</strong> oranı uygulanır.</span>
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-primary">Q-Sampling başlat</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Canlı Görev Çıktısı</h2>
+                <p id="qs-live-meta" class="panel-subtitle">Aktif veya son çalıştırılan görevin akışı.</p>
+              </div>
+              <button type="button" id="qs-cancel-btn" class="btn btn-sm btn-danger" hidden>Görevi durdur</button>
+            </div>
+            <div class="panel-body">
+              <pre id="qs-live-log" class="code-box mono" style="max-height:420px;">Henüz görev başlatılmadı.</pre>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PARAMS MATRIX & CLOUD GPU -->
+      <section id="view-params" class="view-panel" hidden>
+        <details class="view-guide">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 4.8v.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Bu simülatör bulut GPU seçiminde nasıl kullanılır?</span>
+          </summary>
+          <div class="view-guide-body">
+            <ul>
+              <li><strong>Renklerin anlamı:</strong> Her çubuğun turuncu altı asal tablosu (<button type="button" class="term-link" data-glossary="Factor Base (FB / lim0, lim1)">Factor Base</button>) belleğini, üstü minimum çalışma yuvasını (<button type="button" class="term-link" data-glossary="GPU Slot & Chunk">GPU Slot</button>) gösterir. Yeşil çubuk seçtiğiniz karta sığar, kırmızı sığmaz.</li>
+              <li><strong>Pratik karar:</strong> Sağdaki listeden <strong>RTX 4090 (24 GB)</strong> veya <strong>A100/H100 (80 GB)</strong> seçerek RSA-240 ve ötesi için hangi kiralık kartın gerektiğini görün.</li>
+            </ul>
+          </div>
+        </details>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h1 class="panel-title">Donanım Uygunluk Simülatörü (c150 – c344)</h1>
+              <p class="panel-subtitle">RTX 5060 ölçümleriyle kalibre edilmiş FB + minimum slot VRAM modeli.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label for="tier-select" style="font-size:12px;color:var(--ink-secondary);">Hedef GPU:</label>
+              <select id="tier-select" style="padding:6px 10px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-recessed);">
+                <option value="8" selected>RTX 5060 Laptop (8 GB)</option>
+                <option value="24">RTX 4090 / A5000 (24 GB)</option>
+                <option value="48">NVIDIA L40S / A6000 (48 GB)</option>
+                <option value="80">NVIDIA A100 / H100 (80 GB)</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body compact">
+            <div class="chart-stage">
+              <svg id="feasibility-svg" class="chart-svg" role="img" aria-label="22 CADO parametre setinin GPU VRAM uygunluk grafiği"></svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 id="params-matrix-title" class="panel-title">CADO Parametre Seti Matrisi</h2>
+              <p class="panel-subtitle">params.c150 – params.c344 sınırları, önerilen lambda değerleri ve donanım uyumu.</p>
+            </div>
+            <input id="params-filter" type="search" placeholder="Basamak ara (örn. c240)" aria-label="Parametre basamağı ara" style="padding:6px 10px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-recessed);">
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-label="CADO parametre kataloğu">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Basamak</th>
+                  <th>Deg</th>
+                  <th>lim0 / lim1</th>
+                  <th>lpb / mfb</th>
+                  <th>Önerilen λ</th>
+                  <th>Tahmini FB</th>
+                  <th>Min Slot</th>
+                  <th>8G / 24G / 48G / 80G</th>
+                </tr>
+              </thead>
+              <tbody id="params-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 5: MATH & MODELS -->
+      <section id="view-math" class="view-panel" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h1 class="panel-title">GNFS &amp; GPU Eleme Matematiği: Adım Adım Lise Düzeyi Rehber</h1>
+              <p class="panel-subtitle">Bu projede kullandığımız 7 temel modelin formülleri, günlük sezgileri, küçük sayılı örnekleri ve yazılımdaki karşılıkları.</p>
+            </div>
+            <button type="button" id="math-open-glossary-btn" class="btn btn-sm">Terimler Sözlüğünü Aç</button>
+          </div>
+          <div class="panel-body compact">
+            <div id="math-jump-pills" class="math-pills"></div>
+          </div>
+        </section>
+
+        <div class="split-grid" style="margin-top:var(--space-4);">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Deney A — Dickman ρ(u) Pürüzsüzlük Hesaplayıcı</h2>
+                <p class="panel-subtitle">Sayı büyüdüğünde veya sınır küçüldüğünde uygun aday bulma şansının nasıl katlanarak değiştiğini görün.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="math-digits-x">Aday Sayının Büyüklüğü (basamak): <strong id="math-digits-x-val" class="mono">45</strong> hane</label>
+                <div class="range-row">
+                  <input id="math-digits-x" type="range" min="12" max="110" value="45">
+                </div>
+                <small class="field-hint">Örn. iyi bir polinom 240 haneli sayının normunu ~40–60 haneye indirir.</small>
+              </div>
+              <div class="field" style="margin-top:var(--space-3);">
+                <label for="math-digits-b">Asal Sınırı B (basamak): <strong id="math-digits-b-val" class="mono">9</strong> hane (≈ <span id="math-b-approx" class="mono">10^9</span>)</label>
+                <div class="range-row">
+                  <input id="math-digits-b" type="range" min="4" max="15" value="9">
+                </div>
+                <small class="field-hint">lim0 / lim1 büyüdükçe B artar ve u = ln(X)/ln(B) küçülür.</small>
+              </div>
+              <div id="math-rho-result" class="lab-result-strip"></div>
+              <p id="math-rho-takeaway" style="margin:var(--space-3) 0 0;font-size:12.5px;color:var(--ink-secondary);"></p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Deney B — Asal Sayı Teoremi &amp; VRAM Duvarı</h2>
+                <p class="panel-subtitle">lim0 ve lim1 değiştikçe GPU belleğinin nasıl dolduğunu gerçek RTX 5060 kalibrasyonuyla test edin.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="math-pills" style="margin-top:0;margin-bottom:var(--space-3);">
+                <button type="button" class="btn btn-sm" data-vram-preset="130,100">c195 (130M/100M)</button>
+                <button type="button" class="btn btn-sm" data-vram-preset="260,550">c210 (260M/550M)</button>
+                <button type="button" class="btn btn-sm" data-vram-preset="980,1645">c230 RSA-768</button>
+                <button type="button" class="btn btn-sm" data-vram-preset="1800,2100">c240 RSA-240</button>
+              </div>
+              <div class="field">
+                <label for="math-lim0">Rasyonel Sınır lim0: <strong id="math-lim0-val" class="mono">980M</strong></label>
+                <input id="math-lim0" type="range" min="20" max="2500" step="10" value="980">
+              </div>
+              <div class="field" style="margin-top:var(--space-2);">
+                <label for="math-lim1">Cebirsel Sınır lim1: <strong id="math-lim1-val" class="mono">1645M</strong></label>
+                <input id="math-lim1" type="range" min="20" max="2500" step="10" value="1645">
+              </div>
+              <div id="math-vram-result" class="lab-result-strip"></div>
+              <p id="math-vram-fits" style="margin:var(--space-3) 0 0;font-size:12.5px;"></p>
+            </div>
+          </section>
+        </div>
+
+        <div id="math-models-list" class="guide-list" style="margin-top:var(--space-4);"></div>
+      </section>
+
+      <!-- VIEW 6: RESEARCH JOURNAL & RSA-896 TRACKER -->
+      <section id="view-journal" class="view-panel" hidden>
+        <details class="view-guide">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 4.8v.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Çalışma Günlüğü nasıl okunur? RSA-896 yolunda nerede duruyoruz?</span>
+          </summary>
+          <div class="view-guide-body">
+            <ul>
+              <li><strong>Canlı Kaynak:</strong> Bu sekmedeki tüm sayılar masaüstü <code>reports/</code> altındaki ham JSON ve CSV deney kayıtlarından (<code>phase4_h100_report.json</code>, <code>h100_gpu_stage_stats.txt</code>, <code>final_capstone_c230_report.json</code>, <code>glas_opt3_bench.json</code>, <code>sonnet_3checks_report.json</code>, <code>exp3_validation_and_roofline.json</code>, <code>gpu_ropt_bench.json</code>, <code>ropt_phase1_report.json</code>, <code>gpu_regime_bench_results.csv</code>) otomatik okunur.</li>
+              <li><strong>Bilimsel Ölçüt:</strong> Önce RTX 5060 (8 GB) kartında donanımdan bağımsız hız kazanımı ve parite kanıtlanmış, ardından Faz 4 ile NVIDIA H100 SXM5 (80 GB) üzerinde resmi RSA-240 ve RSA-250 dahil canlı doğrulama tamamlanmıştır.</li>
+            </ul>
+          </div>
+        </details>
+
+        <div class="milestone-strip" aria-label="Çalışma günlüğü özet göstergeleri">
+          <div class="milestone-cell">
+            <div class="milestone-label">Doğrulanan Maks Basamak</div>
+            <div id="jrn-kpi-rung" class="milestone-val num">—</div>
+            <div id="jrn-kpi-rung-note" class="milestone-note">—</div>
+          </div>
+          <div class="milestone-cell">
+            <div class="milestone-label">c230 / c210 GPU-Gün Tasarrufu</div>
+            <div id="jrn-kpi-drop" class="milestone-val num" style="color:var(--status-pass)">—</div>
+            <div id="jrn-kpi-drop-note" class="milestone-note">—</div>
+          </div>
+          <div class="milestone-cell">
+            <div class="milestone-label">gpu-ropt &amp; Opt 3 Hızlanması</div>
+            <div id="jrn-kpi-ropt" class="milestone-val num" style="color:var(--accent-gpu)">—</div>
+            <div id="jrn-kpi-ropt-note" class="milestone-note">—</div>
+          </div>
+          <div class="milestone-cell">
+            <div class="milestone-label">RSA-896 Faz İlerlemesi</div>
+            <div id="jrn-kpi-rsa896" class="milestone-val num">—</div>
+            <div id="jrn-kpi-rsa896-note" class="milestone-note">—</div>
+          </div>
+        </div>
+
+        <div id="journal-tablist" class="tablist journal-subtabs" role="tablist" aria-label="Çalışma günlüğü alt görünümleri" style="margin-top:var(--space-4);">
+          <button type="button" class="tab-btn" role="tab" id="jtab-overview" aria-selected="true">Günlük, Tablolar &amp; Amdahl Modeli</button>
+          <button type="button" class="tab-btn" role="tab" id="jtab-paper" aria-selected="false">Bilimsel Makale (Canlı Taslak)</button>
+        </div>
+
+        <div id="jpanel-overview" role="tabpanel" aria-labelledby="jtab-overview" tabindex="0">
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h1 class="panel-title">RSA-896 (270 Basamak) Yol Haritası &amp; Faz İlerlemesi</h1>
+              <p id="jrn-meta-line" class="panel-subtitle">Deney dosyalarından yükleniyor...</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span id="jrn-progress-label" class="badge badge-info mono">%100 (5 / 5 Faz)</span>
+              <button type="button" id="refresh-journal-btn" class="btn btn-sm">Yenile</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-labelledby="jrn-progress-label">
+              <div class="progress-bar-track">
+                <div id="jrn-progress-fill" class="progress-bar-fill" style="width:100%;"></div>
+              </div>
+            </div>
+            <div id="jrn-roadmap-list" class="guide-list" style="margin-top:var(--space-4);"></div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Bilimsel ve Mühendislik Katkılarımız</h2>
+              <p class="panel-subtitle">Donanımdan bağımsız kod, CUDA çekirdeği ve parametre formülü optimizasyonları.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="jrn-contrib-grid" class="journal-grid"></div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Testlerde Keşfedilen / Bugüne Kadar Fark Edilmeyen Veriler</h2>
+              <p class="panel-subtitle">Doğrudan CADO profili, GLAS aşama dökümü ve CUDA parity loglarından yakalanan yapısal bulgular.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="jrn-findings-list" class="guide-list"></div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Phase 2: gpu-ropt Ablasyon &amp; 60s Yarışma Ölçümleri (c210, -t 8)</h2>
+              <p class="panel-subtitle">Kaynak: reports/gpu_ropt_bench.json · Tüm çıktılar CPU polyselect_ropt ile birebir doğrulandı.</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-ropt-cap">
+            <table class="data-table">
+              <caption id="jrn-ropt-cap">gpu-ropt vs CPU polyselect_ropt ablasyon ve 60 saniye yarışma sonuçları</caption>
+              <thead>
+                <tr>
+                  <th>Test / Koşu</th>
+                  <th>Effort</th>
+                  <th>Duvar (s)</th>
+                  <th>Duvar Hızı</th>
+                  <th>Stage-2 (s)</th>
+                  <th>Stage-2 Hızı</th>
+                  <th>Tamamlanan</th>
+                  <th>En İyi MurphyE</th>
+                  <th>En İyi E'</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-ropt-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Faz 3: glas-gpu-opt (Opt 3A/3B) &amp; c230 (RSA-768) Çekirdek Karşılaştırması</h2>
+              <p class="panel-subtitle">Kaynak: reports/glas_opt3_bench.json (4-yönlü × 2-tekrar ortalaması) ve reports/final_capstone_c230_report.json (45q, 0 overflow)</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-opt3-cap">
+            <table class="data-table">
+              <caption id="jrn-opt3-cap">glas-gpu vs glas-gpu-opt (Opt 3A resieve + Opt 3B filter_prime + HOST_MR ablasyonu)</caption>
+              <thead>
+                <tr>
+                  <th>Rejim</th>
+                  <th>Konfigürasyon</th>
+                  <th>Steady (s)</th>
+                  <th>ab/s</th>
+                  <th>Kazanç</th>
+                  <th>resieve_s</th>
+                  <th>filter_s</th>
+                  <th>CPU proc (s)</th>
+                  <th>Proj. GPU-Gün</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-opt3-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Slot-Sabitli 4-Nokta Chunk Eğimi (GLAS_GPU_SLOTS=1) &amp; H100/B200 Ekstrapolasyonu</h2>
+              <p id="jrn-chunk-note" class="panel-subtitle">Kaynak: reports/final_capstone_c230_report.json · c210_lpb33_34 low (17q)</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-chunk-cap">
+            <table class="data-table">
+              <caption id="jrn-chunk-cap">GLAS_GPU_SLOTS=1 altında chunk küçültme eğrisi ve OLS 2^31 tahmini</caption>
+              <thead>
+                <tr>
+                  <th>Chunk</th>
+                  <th>Sweep / sq</th>
+                  <th>fill_s</th>
+                  <th>region_s</th>
+                  <th>steady_s</th>
+                  <th>ab/s</th>
+                  <th>Tip / Doğrulama</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-chunk-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Faz 4: NVIDIA H100 SXM5 (80 GB HBM3, sm_90) Canlı Bulut Doğrulaması</h2>
+              <p id="jrn-h100-note" class="panel-subtitle">Kaynak: reports/phase4_h100_report.json &amp; h100_gpu_stage_stats.txt · c210, RSA-768, resmi RSA-240 &amp; RSA-250</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-h100-cap">
+            <table class="data-table">
+              <caption id="jrn-h100-cap">H100 SXM5 üzerinde c210, RSA-768, RSA-240, RSA-250, chunk eğimi ve gpu-ropt ölçümleri</caption>
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Basamak / Test</th>
+                  <th>Konfigürasyon</th>
+                  <th>nq</th>
+                  <th>İlişki / MurphyE</th>
+                  <th>Steady / Duvar (s)</th>
+                  <th>ab/s veya Hız</th>
+                  <th>Kazanç</th>
+                  <th>Proj. H100-Gün</th>
+                  <th>Not</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-h100-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Amdahl Ağırlıklı H100 / B200 &amp; Rekabet Modeli (Açık Aritmetik)</h2>
+              <p id="jrn-amdahl-source" class="panel-subtitle">RSA-240 referans ağırlıkları (w_poly=0.08, w_sieve=0.80, w_la=0.12) üzerinden çifte sayımsız taşınabilirlik hesabı</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="math-formula-box">
+              <div id="jrn-amdahl-formula" class="math-formula">T_yeni = (w_poly / S_poly) + (w_sieve / (s_opt3 × s_E × s_reg)) + (w_la / S_la)</div>
+              <div id="jrn-amdahl-rule" class="math-formula-plain">Yükleniyor...</div>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-amdahl-cap">
+            <table class="data-table">
+              <caption id="jrn-amdahl-cap">RSA-240 referans faz ağırlıklarıyla Muhafazakâr, Beklenen, İyimser ve Duyarlılık Amdahl senaryoları</caption>
+              <thead>
+                <tr>
+                  <th>Senaryo</th>
+                  <th>Ağırlıklar (P/E/LA)</th>
+                  <th>s_opt3</th>
+                  <th>s_E</th>
+                  <th>s_reg</th>
+                  <th>T_poly</th>
+                  <th>S_sieve</th>
+                  <th>T_yeni</th>
+                  <th>Maliyet Farkı</th>
+                  <th>Toplam Hız</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-amdahl-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Polinom + Rejim Doğrulama Matrisi (c195, c210 &amp; c230)</h2>
+              <p class="panel-subtitle">Kaynak: reports/ropt_phase1_report.json, exp3_validation_and_roofline.json, final_capstone_c230_report.json ve gpu_regime_bench_results.csv</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-regime-cap">
+            <table class="data-table">
+              <caption id="jrn-regime-cap">Held-out Q-sampling c210 ve c195 doğrulama sonuçları</caption>
+              <thead>
+                <tr>
+                  <th>Basamak</th>
+                  <th>Deney</th>
+                  <th>lpb0 / lpb1</th>
+                  <th>Row Window</th>
+                  <th>Steady ab/s</th>
+                  <th>GPU ab/s</th>
+                  <th>Proj. GPU-Gün</th>
+                  <th>Overflow</th>
+                  <th>Not</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-regime-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Masaüstü Tek-Klasör Kaynak &amp; Rapor Envanteri</h2>
+              <p class="panel-subtitle">Taşınabilir proje dizinindeki doğrulanmış CUDA çekirdekleri ve deney raporları.</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-artifacts-cap">
+            <table class="data-table">
+              <caption id="jrn-artifacts-cap">Masaüstü GNFS-GPU-Lab kaynak ve rapor dosyaları</caption>
+              <thead>
+                <tr>
+                  <th>Dosya</th>
+                  <th>Açıklama</th>
+                  <th>Boyut</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-artifacts-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+        </div>
+
+        <div id="jpanel-paper" role="tabpanel" aria-labelledby="jtab-paper" hidden>
+          <section class="panel" style="margin-top:var(--space-3);">
+            <div class="panel-head">
+              <div>
+                <h1 id="paper-title" class="panel-title">Bilimsel Makale Taslağı</h1>
+                <p id="paper-meta-line" class="panel-subtitle">reports/PAPER_DRAFT.md üzerinden yükleniyor...</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span id="paper-version-badge" class="badge badge-info mono">v1.0</span>
+                <button type="button" id="copy-paper-btn" class="btn btn-sm">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.4"/></svg>
+                  <span>Markdown Kopyala</span>
+                </button>
+                <a href="/api/paper/download" class="btn btn-sm" download="GNFS_GPU_Lab_Makale_Taslagi.md">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.8M5 7.5l3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Markdown İndir</span>
+                </a>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="paper-toc" class="paper-toc" aria-label="Makale içindekiler"></div>
+              <article id="paper-content" class="paper-article"></article>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT TELEMETRY & INSPECTOR RAIL -->
+    <aside class="rail" aria-label="Canlı telemetri ve seçili basamak denetçisi">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">RTX 5060 Canlı VRAM</h2>
+            <p id="rail-gpu-ts" class="panel-subtitle mono">Bekleniyor...</p>
+          </div>
+          <span id="rail-gpu-temp" class="badge badge-info mono">—°C</span>
+        </div>
+        <div class="panel-body compact">
+          <canvas id="vram-stream-canvas" class="stream-canvas" aria-label="RTX 5060 canlı VRAM kullanım grafiği"></canvas>
+          <div class="kv-list" style="margin-top:var(--space-3);">
+            <span class="kv-k">Kullanılan / Boş</span>
+            <span id="rail-gpu-mem" class="kv-v mono">—</span>
+            <span class="kv-k">GPU Yükü / Güç</span>
+            <span id="rail-gpu-power" class="kv-v mono">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="inspector-title" class="panel-title">Basamak Denetçisi</h2>
+            <p id="inspector-sub" class="panel-subtitle">Tablodan veya grafikten bir basamak seçin.</p>
+          </div>
+          <button type="button" id="open-full-log-btn" class="btn btn-sm" hidden>Tam Log</button>
+        </div>
+
+        <div class="tablist" role="tablist" aria-label="Basamak ayrıntı sekmeleri">
+          <button type="button" class="tab-btn" role="tab" id="tab-summary" aria-selected="true">Özet</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-glas" aria-selected="false">GLAS Stats</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-logs" aria-selected="false">Log / Rels</button>
+        </div>
+
+        <div class="tabpanel-wrap">
+          <div id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" tabindex="0"></div>
+          <div id="panel-glas" role="tabpanel" aria-labelledby="tab-glas" hidden></div>
+          <div id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Görev Kuyruğu</h2>
+            <p class="panel-subtitle">Tek-GPU kilidi aynı anda iki CUDA işini engeller.</p>
+          </div>
+        </div>
+        <div id="jobs-list" class="panel-body compact" style="display:flex;flex-direction:column;gap:8px;">
+          <span style="color:var(--ink-secondary);font-size:12px;">Henüz görev kaydı yok.</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="chart-tooltip" class="chart-tooltip mono" hidden></div>
+
+  <dialog id="detail-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h1 id="dialog-title" class="mono">Ayrıntı</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="btn btn-sm">Kapat</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <pre id="dialog-pre" class="code-box mono" style="max-height:66vh;"></pre>
+    </div>
+  </dialog>
+
+  <dialog id="guide-dialog" closedby="any" aria-labelledby="guide-dialog-title">
+    <div class="dialog-head">
+      <h1 id="guide-dialog-title">GNFS GPU Lab — Kullanım Kılavuzu &amp; Sözlük</h1>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="guide-open-math-btn" class="btn btn-sm">Matematik &amp; Modeller</button>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn btn-sm">Kapat</button>
+        </form>
+      </div>
+    </div>
+    <div class="tablist" role="tablist" aria-label="Kılavuz sekmeleri">
+      <button type="button" class="tab-btn" role="tab" id="gtab-workflow" aria-selected="true">Nasıl Kullanılır?</button>
+      <button type="button" class="tab-btn" role="tab" id="gtab-glossary" aria-selected="false">Terimler Sözlüğü</button>
+      <button type="button" class="tab-btn" role="tab" id="gtab-starter" aria-selected="false">4 Hızlı Deneme</button>
+    </div>
+    <div class="dialog-body">
+      <div id="gpanel-workflow" role="tabpanel" aria-labelledby="gtab-workflow" tabindex="0"></div>
+      <div id="gpanel-glossary" role="tabpanel" aria-labelledby="gtab-glossary" hidden>
+        <div class="field" style="margin-bottom:var(--space-3);">
+          <label for="glossary-search">Terim Ara (örn. E', qinv, SMEM, HOST_MR, chunk, Murphy-E, overflow)</label>
+          <input id="glossary-search" type="search" placeholder="Aramak istediğiniz kavramı yazın...">
+        </div>
+        <div id="glossary-list" class="guide-list"></div>
+      </div>
+      <div id="gpanel-starter" role="tabpanel" aria-labelledby="gtab-starter" hidden></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/app.js?v=7"></script>
+</body>
+</html>

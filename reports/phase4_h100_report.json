@@ -1,0 +1,934 @@
+{
+  "meta": {
+    "recovered_at": "2026-12-07T02:58:14.553165+00:00",
+    "workdir": "/home/ubuntu/gnfs_phase4",
+    "finished_at": "2026-12-07T03:06:45.564762+00:00"
+  },
+  "hardware": {
+    "timestamp": "2026-12-07T02:44:03.903532+00:00",
+    "nproc": 26,
+    "nvidia_smi": "NVIDIA H100 80GB HBM3, 9.0, 81559 MiB, 81080 MiB, 580.105.08",
+    "host_ram_gib": 221.18,
+    "cuda_device_attributes": {
+      "MaxThreadsPerBlock": 1024,
+      "MaxSharedMemoryPerBlock": 49152,
+      "ClockRate_kHz": 1980000,
+      "MultiProcessorCount": 132,
+      "GlobalMemoryBusWidth_bits": 5120,
+      "L2CacheSize": 52428800,
+      "MaxThreadsPerMultiProcessor": 2048,
+      "ComputeCapabilityMajor": 9,
+      "ComputeCapabilityMinor": 0,
+      "MaxSharedMemoryPerMultiprocessor": 233472,
+      "MaxRegistersPerMultiprocessor": 65536,
+      "MaxSharedMemoryPerBlockOptin": 232448,
+      "ReservedSharedMemoryPerBlock": 1024,
+      "MaxBlocksPerMultiprocessor": 32,
+      "VRAM_free_GiB": 78.664,
+      "VRAM_total_GiB": 79.179,
+      "region_kernel_76528B_blocks_per_sm": 3
+    }
+  },
+  "glas_opt3_parity": {
+    "q0": 275000000,
+    "q1": 275000190,
+    "stock_rels": 89,
+    "opt_rels": 89,
+    "sym_diff": 0,
+    "stock_overflows": 0,
+    "opt_overflows": 0,
+    "slots_stock": "",
+    "slots_opt": ""
+  },
+  "recovered_from_disk": {
+    "c210_best3x_lpb33_34_49q": {
+      "target_rels": 1159740538.0,
+      "summary": {
+        "stock_hmr0": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 1160,
+          "overflows": 0,
+          "steady_s": 7.39,
+          "wall_s": 15.78,
+          "thr_process_s": 44.745,
+          "ab_per_s_steady": 156.9873,
+          "proj_gpu_days": 85.5,
+          "gain_vs_stock_hmr0_pct": 0.0
+        },
+        "stock_hmr1": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 1162,
+          "overflows": 0,
+          "steady_s": 7.335,
+          "wall_s": 15.785,
+          "thr_process_s": 46.495,
+          "ab_per_s_steady": 158.4199,
+          "proj_gpu_days": 84.73,
+          "gain_vs_stock_hmr0_pct": 0.91
+        },
+        "opt_hmr0": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 1160.5,
+          "overflows": 0,
+          "steady_s": 7.26,
+          "wall_s": 15.965,
+          "thr_process_s": 44.32,
+          "ab_per_s_steady": 159.8495,
+          "proj_gpu_days": 83.97,
+          "gain_vs_stock_hmr0_pct": 1.82
+        },
+        "opt_hmr1": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 1161.5,
+          "overflows": 0,
+          "steady_s": 7.03,
+          "wall_s": 14.835,
+          "thr_process_s": 45.615,
+          "ab_per_s_steady": 165.2347,
+          "proj_gpu_days": 81.24,
+          "gain_vs_stock_hmr0_pct": 5.25
+        }
+      },
+      "reps": {
+        "stock_hmr0": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 1160,
+            "overflows": 0,
+            "steady_s": 7.31,
+            "wall_s": 16.68,
+            "thr_process_s": 44.38,
+            "ab_per_s_steady": 158.6867,
+            "proj_gpu_days": 84.59
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 1160,
+            "overflows": 0,
+            "steady_s": 7.47,
+            "wall_s": 14.88,
+            "thr_process_s": 45.11,
+            "ab_per_s_steady": 155.2878,
+            "proj_gpu_days": 86.44
+          }
+        ],
+        "stock_hmr1": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 1161,
+            "overflows": 0,
+            "steady_s": 7.31,
+            "wall_s": 14.89,
+            "thr_process_s": 47.58,
+            "ab_per_s_steady": 158.8235,
+            "proj_gpu_days": 84.51
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 1163,
+            "overflows": 0,
+            "steady_s": 7.36,
+            "wall_s": 16.68,
+            "thr_process_s": 45.41,
+            "ab_per_s_steady": 158.0163,
+            "proj_gpu_days": 84.95
+          }
+        ],
+        "opt_hmr0": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 1161,
+            "overflows": 0,
+            "steady_s": 7.28,
+            "wall_s": 16.91,
+            "thr_process_s": 44.28,
+            "ab_per_s_steady": 159.478,
+            "proj_gpu_days": 84.17
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 1160,
+            "overflows": 0,
+            "steady_s": 7.24,
+            "wall_s": 15.02,
+            "thr_process_s": 44.36,
+            "ab_per_s_steady": 160.221,
+            "proj_gpu_days": 83.78
+          }
+        ],
+        "opt_hmr1": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 1160,
+            "overflows": 0,
+            "steady_s": 6.96,
+            "wall_s": 14.77,
+            "thr_process_s": 46.48,
+            "ab_per_s_steady": 166.6667,
+            "proj_gpu_days": 80.54
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 1163,
+            "overflows": 0,
+            "steady_s": 7.1,
+            "wall_s": 14.9,
+            "thr_process_s": 44.75,
+            "ab_per_s_steady": 163.8028,
+            "proj_gpu_days": 81.95
+          }
+        ]
+      }
+    },
+    "c230_best_lpb34_35_45q": {
+      "target_rels": 2252547480.0,
+      "summary": {
+        "stock_hmr0": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 205,
+          "overflows": 0,
+          "steady_s": 4.105,
+          "wall_s": 17.08,
+          "thr_process_s": 11.295,
+          "ab_per_s_steady": 49.9605,
+          "proj_gpu_days": 521.84,
+          "gain_vs_stock_hmr0_pct": 0.0
+        },
+        "stock_hmr1": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 205,
+          "overflows": 0,
+          "steady_s": 4.265,
+          "wall_s": 17.175,
+          "thr_process_s": 12.245,
+          "ab_per_s_steady": 48.0673,
+          "proj_gpu_days": 542.39,
+          "gain_vs_stock_hmr0_pct": -3.79
+        },
+        "opt_hmr0": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 205,
+          "overflows": 0,
+          "steady_s": 4.16,
+          "wall_s": 17.525,
+          "thr_process_s": 11.41,
+          "ab_per_s_steady": 49.3133,
+          "proj_gpu_days": 528.68,
+          "gain_vs_stock_hmr0_pct": -1.3
+        },
+        "opt_hmr1": {
+          "reps_ok": 2,
+          "nq": 45,
+          "ab_unique": 205,
+          "overflows": 0,
+          "steady_s": 4.2,
+          "wall_s": 14.15,
+          "thr_process_s": 12.065,
+          "ab_per_s_steady": 48.812,
+          "proj_gpu_days": 534.11,
+          "gain_vs_stock_hmr0_pct": -2.3
+        }
+      },
+      "reps": {
+        "stock_hmr0": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.19,
+            "wall_s": 19.88,
+            "thr_process_s": 11.31,
+            "ab_per_s_steady": 48.926,
+            "proj_gpu_days": 532.87
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.02,
+            "wall_s": 14.28,
+            "thr_process_s": 11.28,
+            "ab_per_s_steady": 50.995,
+            "proj_gpu_days": 511.25
+          }
+        ],
+        "stock_hmr1": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.29,
+            "wall_s": 14.41,
+            "thr_process_s": 12.23,
+            "ab_per_s_steady": 47.7855,
+            "proj_gpu_days": 545.59
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.24,
+            "wall_s": 19.94,
+            "thr_process_s": 12.26,
+            "ab_per_s_steady": 48.3491,
+            "proj_gpu_days": 539.23
+          }
+        ],
+        "opt_hmr0": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.27,
+            "wall_s": 20.71,
+            "thr_process_s": 11.58,
+            "ab_per_s_steady": 48.0094,
+            "proj_gpu_days": 543.04
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.05,
+            "wall_s": 14.34,
+            "thr_process_s": 11.24,
+            "ab_per_s_steady": 50.6173,
+            "proj_gpu_days": 515.06
+          }
+        ],
+        "opt_hmr1": [
+          {
+            "rep": 1,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.23,
+            "wall_s": 14.26,
+            "thr_process_s": 12.4,
+            "ab_per_s_steady": 48.4634,
+            "proj_gpu_days": 537.96
+          },
+          {
+            "rep": 2,
+            "nq": 45,
+            "ab_unique": 205,
+            "overflows": 0,
+            "steady_s": 4.17,
+            "wall_s": 14.04,
+            "thr_process_s": 11.73,
+            "ab_per_s_steady": 49.1607,
+            "proj_gpu_days": 530.33
+          }
+        ]
+      }
+    },
+    "rsa240_15q": {
+      "target_rels": 0.0,
+      "summary": {
+        "stock_hmr0": {
+          "reps_ok": 1,
+          "nq": 10,
+          "ab_unique": 536,
+          "overflows": 0,
+          "steady_s": 17.02,
+          "wall_s": 41.17,
+          "thr_process_s": 27.32,
+          "ab_per_s_steady": 31.4924,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 0.0
+        },
+        "stock_hmr1": {
+          "reps_ok": 1,
+          "nq": 10,
+          "ab_unique": 536,
+          "overflows": 0,
+          "steady_s": 16.89,
+          "wall_s": 32.72,
+          "thr_process_s": 24.91,
+          "ab_per_s_steady": 31.7348,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 0.77
+        },
+        "opt_hmr0": {
+          "reps_ok": 1,
+          "nq": 10,
+          "ab_unique": 536,
+          "overflows": 0,
+          "steady_s": 16.57,
+          "wall_s": 40.53,
+          "thr_process_s": 25.2,
+          "ab_per_s_steady": 32.3476,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 2.72
+        },
+        "opt_hmr1": {
+          "reps_ok": 1,
+          "nq": 10,
+          "ab_unique": 536,
+          "overflows": 0,
+          "steady_s": 16.66,
+          "wall_s": 32.02,
+          "thr_process_s": 24.84,
+          "ab_per_s_steady": 32.1729,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 2.16
+        }
+      },
+      "reps": {
+        "stock_hmr0": [
+          {
+            "rep": 1,
+            "nq": 10,
+            "ab_unique": 536,
+            "overflows": 0,
+            "steady_s": 17.02,
+            "wall_s": 41.17,
+            "thr_process_s": 27.32,
+            "ab_per_s_steady": 31.4924,
+            "proj_gpu_days": null
+          }
+        ],
+        "stock_hmr1": [
+          {
+            "rep": 1,
+            "nq": 10,
+            "ab_unique": 536,
+            "overflows": 0,
+            "steady_s": 16.89,
+            "wall_s": 32.72,
+            "thr_process_s": 24.91,
+            "ab_per_s_steady": 31.7348,
+            "proj_gpu_days": null
+          }
+        ],
+        "opt_hmr0": [
+          {
+            "rep": 1,
+            "nq": 10,
+            "ab_unique": 536,
+            "overflows": 0,
+            "steady_s": 16.57,
+            "wall_s": 40.53,
+            "thr_process_s": 25.2,
+            "ab_per_s_steady": 32.3476,
+            "proj_gpu_days": null
+          }
+        ],
+        "opt_hmr1": [
+          {
+            "rep": 1,
+            "nq": 10,
+            "ab_unique": 536,
+            "overflows": 0,
+            "steady_s": 16.66,
+            "wall_s": 32.02,
+            "thr_process_s": 24.84,
+            "ab_per_s_steady": 32.1729,
+            "proj_gpu_days": null
+          }
+        ]
+      }
+    },
+    "rsa250_15q": {
+      "target_rels": 0.0,
+      "summary": {
+        "stock_hmr0": {
+          "reps_ok": 1,
+          "nq": 11,
+          "ab_unique": 374,
+          "overflows": 0,
+          "steady_s": 17.93,
+          "wall_s": 39.57,
+          "thr_process_s": 30.81,
+          "ab_per_s_steady": 20.8589,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 0.0
+        },
+        "stock_hmr1": {
+          "reps_ok": 1,
+          "nq": 11,
+          "ab_unique": 374,
+          "overflows": 0,
+          "steady_s": 15.18,
+          "wall_s": 28.52,
+          "thr_process_s": 30.64,
+          "ab_per_s_steady": 24.6377,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 18.12
+        },
+        "opt_hmr0": {
+          "reps_ok": 1,
+          "nq": 11,
+          "ab_unique": 374,
+          "overflows": 0,
+          "steady_s": 18.69,
+          "wall_s": 41.53,
+          "thr_process_s": 30.72,
+          "ab_per_s_steady": 20.0107,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": -4.07
+        },
+        "opt_hmr1": {
+          "reps_ok": 1,
+          "nq": 11,
+          "ab_unique": 374,
+          "overflows": 0,
+          "steady_s": 15.3,
+          "wall_s": 28.99,
+          "thr_process_s": 29.19,
+          "ab_per_s_steady": 24.4444,
+          "proj_gpu_days": null,
+          "gain_vs_stock_hmr0_pct": 17.19
+        }
+      },
+      "reps": {
+        "stock_hmr0": [
+          {
+            "rep": 1,
+            "nq": 11,
+            "ab_unique": 374,
+            "overflows": 0,
+            "steady_s": 17.93,
+            "wall_s": 39.57,
+            "thr_process_s": 30.81,
+            "ab_per_s_steady": 20.8589,
+            "proj_gpu_days": null
+          }
+        ],
+        "stock_hmr1": [
+          {
+            "rep": 1,
+            "nq": 11,
+            "ab_unique": 374,
+            "overflows": 0,
+            "steady_s": 15.18,
+            "wall_s": 28.52,
+            "thr_process_s": 30.64,
+            "ab_per_s_steady": 24.6377,
+            "proj_gpu_days": null
+          }
+        ],
+        "opt_hmr0": [
+          {
+            "rep": 1,
+            "nq": 11,
+            "ab_unique": 374,
+            "overflows": 0,
+            "steady_s": 18.69,
+            "wall_s": 41.53,
+            "thr_process_s": 30.72,
+            "ab_per_s_steady": 20.0107,
+            "proj_gpu_days": null
+          }
+        ],
+        "opt_hmr1": [
+          {
+            "rep": 1,
+            "nq": 11,
+            "ab_unique": 374,
+            "overflows": 0,
+            "steady_s": 15.3,
+            "wall_s": 28.99,
+            "thr_process_s": 29.19,
+            "ab_per_s_steady": 24.4444,
+            "proj_gpu_days": null
+          }
+        ]
+      }
+    }
+  },
+  "glas_gpu_stats_h100": {
+    "chunk_slope_slots1": [
+      {
+        "exists": true,
+        "nq": 18,
+        "reports": 475,
+        "ab_unique": 475,
+        "overflows": 0,
+        "wall_s": 7.15,
+        "startup_s": 2.79,
+        "steady_s": 4.36,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 108.945,
+        "thr_sieve_s": 5.67,
+        "thr_process_s": 20.67,
+        "cof_host": 42562,
+        "cof_device": 2644,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 1, chunk 2^24, 1.42 GB per slot, fill stage 0 x 0 blocks, 0 of 512 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+        "chunk": "2^24",
+        "sweeps_per_sq": 128
+      },
+      {
+        "exists": true,
+        "nq": 18,
+        "reports": 475,
+        "ab_unique": 475,
+        "overflows": 0,
+        "wall_s": 4.04,
+        "startup_s": 1.0,
+        "steady_s": 3.04,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 156.25,
+        "thr_sieve_s": 2.87,
+        "thr_process_s": 21.23,
+        "cof_host": 42562,
+        "cof_device": 2644,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 1, chunk 2^26, 2.11 GB per slot, fill stage 0 x 0 blocks, 0 of 2048 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+        "chunk": "2^26",
+        "sweeps_per_sq": 32
+      },
+      {
+        "exists": true,
+        "nq": 18,
+        "reports": 475,
+        "ab_unique": 475,
+        "overflows": 0,
+        "wall_s": 3.75,
+        "startup_s": 1.07,
+        "steady_s": 2.68,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 177.2388,
+        "thr_sieve_s": 2.11,
+        "thr_process_s": 19.31,
+        "cof_host": 35924,
+        "cof_device": 9282,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 1, chunk 2^28, 4.87 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+        "chunk": "2^28",
+        "sweeps_per_sq": 8
+      },
+      {
+        "exists": true,
+        "nq": 18,
+        "reports": 476,
+        "ab_unique": 476,
+        "overflows": 0,
+        "wall_s": 4.06,
+        "startup_s": 1.4,
+        "steady_s": 2.66,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 178.9474,
+        "thr_sieve_s": 2.07,
+        "thr_process_s": 19.08,
+        "cof_host": 33192,
+        "cof_device": 12014,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 1, chunk 2^30, 15.91 GB per slot, fill stage 0 x 0 blocks, 0 of 32768 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+        "chunk": "2^30",
+        "sweeps_per_sq": 2
+      },
+      {
+        "exists": true,
+        "nq": 18,
+        "reports": 476,
+        "ab_unique": 476,
+        "overflows": 0,
+        "wall_s": 4.73,
+        "startup_s": 1.88,
+        "steady_s": 2.85,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 167.0175,
+        "thr_sieve_s": 2.24,
+        "thr_process_s": 18.84,
+        "cof_host": 33192,
+        "cof_device": 12014,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 1, chunk 2^31, 30.64 GB per slot, fill stage 0 x 0 blocks, 0 of 65536 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1",
+        "chunk": "2^31",
+        "sweeps_per_sq": 1
+      }
+    ],
+    "c230_low_15q": {
+      "stock_hmr0": {
+        "exists": true,
+        "nq": 15,
+        "reports": 63,
+        "ab_unique": 63,
+        "overflows": 0,
+        "wall_s": 4.57,
+        "startup_s": 3.26,
+        "steady_s": 1.31,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 48.0916,
+        "thr_sieve_s": 6.95,
+        "thr_process_s": 3.31,
+        "cof_host": 4171,
+        "cof_device": 366,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      },
+      "stock_hmr1": {
+        "exists": true,
+        "nq": 15,
+        "reports": 63,
+        "ab_unique": 63,
+        "overflows": 0,
+        "wall_s": 4.6,
+        "startup_s": 3.31,
+        "steady_s": 1.29,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 48.8372,
+        "thr_sieve_s": 6.74,
+        "thr_process_s": 3.58,
+        "cof_host": 4171,
+        "cof_device": 366,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      },
+      "opt_hmr0": {
+        "exists": true,
+        "nq": 15,
+        "reports": 63,
+        "ab_unique": 63,
+        "overflows": 0,
+        "wall_s": 10.14,
+        "startup_s": 8.85,
+        "steady_s": 1.29,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 48.8372,
+        "thr_sieve_s": 6.86,
+        "thr_process_s": 3.28,
+        "cof_host": 4171,
+        "cof_device": 366,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      },
+      "opt_hmr1": {
+        "exists": true,
+        "nq": 15,
+        "reports": 63,
+        "ab_unique": 63,
+        "overflows": 0,
+        "wall_s": 4.54,
+        "startup_s": 3.25,
+        "steady_s": 1.28,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 49.2188,
+        "thr_sieve_s": 6.79,
+        "thr_process_s": 3.56,
+        "cof_host": 4171,
+        "cof_device": 366,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 8, chunk 2^28, 7.40 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      }
+    },
+    "rsa240_low_5q": {
+      "stock_hmr1": {
+        "exists": true,
+        "nq": 5,
+        "reports": 255,
+        "ab_unique": 255,
+        "overflows": 0,
+        "wall_s": 19.57,
+        "startup_s": 13.76,
+        "steady_s": 5.81,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 43.8898,
+        "thr_sieve_s": 3.1,
+        "thr_process_s": 14.89,
+        "cof_host": 13565,
+        "cof_device": 3800,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 6, chunk 2^28, 9.07 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      },
+      "opt_hmr0": {
+        "exists": true,
+        "nq": 5,
+        "reports": 255,
+        "ab_unique": 255,
+        "overflows": 0,
+        "wall_s": 19.16,
+        "startup_s": 13.35,
+        "steady_s": 5.81,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 43.8898,
+        "thr_sieve_s": 3.17,
+        "thr_process_s": 13.59,
+        "cof_host": 13521,
+        "cof_device": 3844,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 6, chunk 2^28, 9.08 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      },
+      "opt_hmr1": {
+        "exists": true,
+        "nq": 5,
+        "reports": 255,
+        "ab_unique": 255,
+        "overflows": 0,
+        "wall_s": 10.92,
+        "startup_s": 5.03,
+        "steady_s": 5.88,
+        "tail_s": 0.0,
+        "ab_per_s_steady": 43.3673,
+        "thr_sieve_s": 3.16,
+        "thr_process_s": 11.83,
+        "cof_host": 6033,
+        "cof_device": 11332,
+        "gpu_span_s": null,
+        "transform_s": null,
+        "fill_s": null,
+        "region_s": null,
+        "tiny_s": null,
+        "resieve_s": null,
+        "filter_s": null,
+        "ecm_s": null,
+        "slots_line": "# GPU slots: 6, chunk 2^28, 9.07 GB per slot, fill stage 0 x 0 blocks, 0 of 8192 regions staged, bucket slab 1, gate shift 3, side-0 tail kernel 1, side-0 candidate region 1"
+      }
+    }
+  },
+  "gpu_ropt_h100": {
+    "threads": 16,
+    "runs": [
+      {
+        "label": "cpu_e1",
+        "effort": 1,
+        "rc": 0,
+        "wall_s": 109.861,
+        "stage2_sum_s": null,
+        "best_Eprime": 0.0,
+        "best_MurphyE": 2.184e-09,
+        "verify_lines": [],
+        "tail": []
+      },
+      {
+        "label": "gpu_e1",
+        "effort": 1,
+        "rc": 0,
+        "wall_s": 67.197,
+        "stage2_sum_s": null,
+        "best_Eprime": 0.0,
+        "best_MurphyE": 2.184e-09,
+        "verify_lines": [
+          "VERIFY_SIEVE checked=64 score_mismatch=0 j_mismatch=1",
+          "VERIFY_MURPHY checked=231561 mismatch=0 max_rel_err=5.258e-12"
+        ],
+        "tail": []
+      },
+      {
+        "label": "cpu_e3",
+        "effort": 3,
+        "rc": 0,
+        "wall_s": 159.355,
+        "stage2_sum_s": null,
+        "best_Eprime": 0.0,
+        "best_MurphyE": 2.214e-09,
+        "verify_lines": [],
+        "tail": []
+      },
+      {
+        "label": "gpu_e3",
+        "effort": 3,
+        "rc": 0,
+        "wall_s": 73.146,
+        "stage2_sum_s": null,
+        "best_Eprime": 0.0,
+        "best_MurphyE": 2.214e-09,
+        "verify_lines": [],
+        "tail": []
+      }
+    ]
+  },
+  "ncu_profile": {
+    "status": "no_ncu_binary"
+  }
+}
