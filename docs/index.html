@@ -7,10 +7,12 @@
   <title>Cross-Architecture CUDA GNFS: From an 8 GB RTX 5060 to a Live H100 SXM5 ($3.60)</title>
   <meta name="description" content="Benchmarking gpu-ropt (2.18x on H100), separated CUDA primality filtering, RSA-768 (11.2x), official RSA-240/250, chunk scaling laws (R^2=0.995), and honest Amdahl bounds.">
   <meta property="og:type" content="article">
+  <meta property="og:url" content="https://hakancet27-dotcom.github.io/gnfs-gpu-lab/">
   <meta property="og:title" content="Cross-Architecture CUDA GNFS: RTX 5060 to Live H100 SXM5 ($3.60)">
   <meta property="og:description" content="How consumer GPU GNFS kernels scale to Hopper SXM5 on RSA-768, RSA-240, and RSA-250 — and where 8-slot concurrency breaks naive expectations.">
-  <meta property="og:image" content="figures/social_card.png">
+  <meta property="og:image" content="https://hakancet27-dotcom.github.io/gnfs-gpu-lab/figures/social_card.png">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://hakancet27-dotcom.github.io/gnfs-gpu-lab/figures/social_card.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,7 +28,8 @@
       <a href="#chunk-law">Chunk Law</a>
       <a href="#amdahl">Amdahl</a>
       <a href="#reproduce">Reproduce</a>
-      <a class="nav-cta" href="../paper/gnfs_gpu_cross_arch.pdf">Preprint PDF</a>
+      <a href="https://github.com/hakancet27-dotcom/gnfs-gpu-lab">GitHub</a>
+      <a class="nav-cta" href="gnfs_gpu_cross_arch.pdf">Preprint PDF</a>
     </div>
   </div>
 </nav>
@@ -225,7 +228,7 @@ python3 phase4_h100/bundle/run_phase4_h100_suite.py --workdir /tmp/gnfs_h100_ver
   <footer class="site-footer">
     <p>
       <strong>GNFS-GPU-Lab</strong> &middot; MIT License (upstream CADO-NFS / <code>cado-nfs-public</code> LGPL-2.1+ remains unmodified) &middot;
-      Read the <a href="../paper/gnfs_gpu_cross_arch.pdf">Preprint PDF</a> or inspect the <a href="../README.md">Repository README</a>.
+      Read the <a href="gnfs_gpu_cross_arch.pdf">Preprint PDF</a> or inspect the <a href="https://github.com/hakancet27-dotcom/gnfs-gpu-lab">GitHub Repository</a>.
     </p>
   </footer>
 </main>

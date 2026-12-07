@@ -39,6 +39,6 @@ All tests run cleanly alongside unmodified stock `polyselect_ropt` (`c210`, `tru
 
 ## Standalone Source Files & Reproducibility
 
-- Source files: `src/gpu_ropt/{gpu_ropt_sieve.h, gpu_ropt_sieve.cu, gpu_ropt_murphy.h, gpu_ropt_murphy.cu, ropt_stage2_gpu.cpp}` in `<GITHUB_URL>`
+- Source files: `src/gpu_ropt/{gpu_ropt_sieve.h, gpu_ropt_sieve.cu, gpu_ropt_murphy.h, gpu_ropt_murphy.cu, ropt_stage2_gpu.cpp}` in `https://github.com/hakancet27-dotcom/gnfs-gpu-lab`
 - Reproducible H100 build/test script: `phase4_h100/bundle/setup_and_build_h100.sh` + `phase4_h100/bundle/run_phase4_h100_suite.py`
 - Note on `glas-gpu` sieving experiments (companion findings in repo): `Opt 3A` (32-bit `qinv` resieve) and `Opt 3B` (VRAM split `d_mr64/96/128`) achieve `+7.88%–14.63%` on consumer single-slot runs and `+5.25%` (`c210`) / `+2.72%` (`RSA-240`) on H100, while exposing that multi-slot `c230` (`8-slot`) needs device-side dynamic launch to remove `d_mr_cnt` copyback overhead. Starting upstream integration with `gpu-ropt` keeps the diff self-contained, zero-regression, and immediately profitable (`2.18x` on H100).

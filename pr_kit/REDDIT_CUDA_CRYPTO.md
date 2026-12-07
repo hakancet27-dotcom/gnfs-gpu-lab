@@ -25,9 +25,9 @@ Replacing division/mod with 32-bit multiplicative inverse tests (`v * qinv <= (u
 **4. Slot-locked (`GLAS_GPU_SLOTS=1`) `1/chunk` law & H100 `2^28–2^30` sweet spot:**
 Locking slots on RTX 5060 gives `fill_s = 2.232 + 0.03318 * sweeps` (`R^2 = 0.99497`). Live H100 measurements from `2^24..2^31` peaked at `2^28` (`177.24 ab/s`) and `2^30` (`178.95 ab/s`, 15.9 GB/slot), then dropped to `167.02 ab/s` at `2^31` (30.6 GB/slot) due to `0.85s` pinned allocation and 7% GPU scheduling holes.
 
-- Interactive writeup & figures: `<PAGES_URL>`
-- Code & raw H100 JSON/TXT logs (MIT): `<GITHUB_URL>`
-- Preprint PDF: `<PDF_URL>`
+- Interactive writeup & figures: `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/`
+- Code & raw H100 JSON/TXT logs (MIT): `https://github.com/hakancet27-dotcom/gnfs-gpu-lab`
+- Preprint PDF: `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf`
 
 ---
 
@@ -44,4 +44,4 @@ Sharing an open engineering & measurement study on GPU-accelerated GNFS (`cado-n
 3. **Multi-rung H100 sieving (`0 overflows`):** `c210` `165.23 ab/s` (`+5.25%`), `RSA-768` `49.96 ab/s` (`521.8 H100-days`, `11.2x` vs RTX 5060), official `RSA-240` `32.35 ab/s` (`+2.72%`), and official `RSA-250` `24.64 ab/s` (`+18.12%` via `GLAS_FLT_HOST_MR=1`).
 4. **Honest Amdahl end-to-end gain:** **-4.6% to -9.3%** on consumer GPUs and **-5.2%** (`1.055x`) verified on H100 `c210/RSA-240` (`~2.2–4.5%` on 8-slot `c230/250`), showing why `fill_kernel`, `GPU-ECM/facul`, and CUDA `bwc` SpMV are the next real bottlenecks.
 
-Technical writeup: `<PAGES_URL>` | Repo & raw data: `<GITHUB_URL>` | Preprint PDF: `<PDF_URL>`
+Technical writeup: `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/` | Repo & raw data: `https://github.com/hakancet27-dotcom/gnfs-gpu-lab` | Preprint PDF: `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf`

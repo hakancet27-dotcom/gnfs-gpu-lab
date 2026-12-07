@@ -1,6 +1,6 @@
 # GNFS-GPU-Lab: Cross-Architecture CUDA Optimization for GNFS (`RTX 5060 sm_120 -> Live H100 SXM5 sm_90`)
 
-> [Interactive Technical Essay](docs/index.html) · [Preprint PDF (IACR ePrint format)](paper/gnfs_gpu_cross_arch.pdf) · [LaTeX Source](paper/gnfs_gpu_cross_arch.tex) · [Türkçe README](README.tr.md)
+> [Interactive Technical Essay](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/) · [Preprint PDF (IACR ePrint format)](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf) · [LaTeX Source](paper/gnfs_gpu_cross_arch.tex) · [Türkçe README](README.tr.md)
 
 **GNFS-GPU-Lab** investigates how much real, architecture-portable speedup can be engineered in CADO-NFS's General Number Field Sieve (GNFS) pipeline on a **single 8 GB consumer GPU (NVIDIA RTX 5060 Laptop, `sm_120`, 26 SM)** — and then tests every claim, kernel optimization, and scaling law live on a **cloud NVIDIA H100 80 GB HBM3 SXM5 (`sm_90`, 132 SM, 26 vCPU)** for **$3.60 total cloud compute**.
 

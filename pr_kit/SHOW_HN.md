@@ -1,6 +1,6 @@
 # Show HN Submission Draft
 
-**URL to submit:** `<PAGES_URL>`
+**URL to submit:** `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/`
 
 ## Title Options (Pick 1 — all <= 80 chars, HN-native factual tone)
 
@@ -22,5 +22,5 @@ Spending ~45 minutes ($3.60) on a single H100 SXM5 verified two clear wins and o
 - **What diverged (`glas-gpu-opt` Opt 3A/3B):** 32-bit `qinv` resieving and VRAM-compacted `d_mr64/96/128` primality queues delivered **+7.88% to +14.63%** on 1-slot/6-slot RTX 5060 (`sym_diff=0` parity on both `sm_120` and `sm_90`) and held at **+5.25%** on H100 `c210` (`165.23 ab/s`) and **+2.72%** on official `RSA-240` (`32.35 ab/s`). However, on 8-slot H100 `c230` (RSA-768, `49.96 ab/s` = `11.2x` vs 5060) and 6-slot `RSA-250`, overlapping streams hid those short kernel wins and exposed host sync overhead on Opt 3B's `d_mr_cnt` copyback (`-1.30%` / `-4.07%`), whereas host MR offloading (`GLAS_FLT_HOST_MR=1`) boosted `RSA-250` by **+18.12%** (`24.64 ab/s`).
 - **Chunk scaling:** Locking `GLAS_GPU_SLOTS=1` gives a linear `1/chunk` fill curve (`R^2 = 0.99497` on 5060) and confirms **`2^28–2^30`** as H100's empirical peak (`178.95 ab/s`) before `2^31` dips due to 0.85s pinned allocation and 7% GPU holes.
 
-Repo (MIT License, CUDA sources, H100 bundle, raw JSON/TXT logs, and preprint PDF): `<GITHUB_URL>`
+Repo (MIT License, CUDA sources, H100 bundle, raw JSON/TXT logs, and preprint PDF): `https://github.com/hakancet27-dotcom/gnfs-gpu-lab`
 Happy to answer questions about CUDA SMEM ceilings (100 KB `sm_120` vs 228 KB `sm_90`), CADO-NFS internals, or the numbers!

@@ -9,7 +9,7 @@ We spent months engineering GPU GNFS optimizations on an 8 GB RTX 5060 Laptop GP
 
 Here is what scaled, what didn't, and raw benchmarks (🧵 1/5):
 
-<PAGES_URL>
+https://hakancet27-dotcom.github.io/gnfs-gpu-lab/
 
 ### Tweet 2 *(Attach `docs/figures/fig1_ropt_speedup.png`)*
 Big unambiguous win: `gpu-ropt` (CUDA 1D root sieving + batched Murphy-E for CADO-NFS).
@@ -32,9 +32,9 @@ With strict no-double-counting Amdahl accounting: **-9.3%** consumer GPU gain vs
 ### Tweet 5
 Everything is open under MIT (leaving upstream `cado-nfs-public` unmodified): CUDA sources, H100 reproducibility bundle, raw JSON/TXT logs, interactive FastAPI lab console, and our 6-page preprint PDF.
 
-Repo: <GITHUB_URL>
-Writeup: <PAGES_URL>
-PDF: <PDF_URL> (5/5)
+Repo: https://github.com/hakancet27-dotcom/gnfs-gpu-lab
+Writeup: https://hakancet27-dotcom.github.io/gnfs-gpu-lab/
+PDF: https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf (5/5)
 
 ---
 
@@ -47,8 +47,8 @@ I just published **GNFS-GPU-Lab**, an open-source systems and cryptography bench
 - **`glas-gpu-opt` & Cross-Architecture Reality:** 32-bit `qinv` resieving and separated VRAM primality queues passed deterministic parity (`sym_diff=0`) on both `sm_120` and `sm_90`, lifting throughput **+7.88% to +14.63%** on RTX 5060, **+5.25%** on H100 `c210` (`165.23 ab/s`), and **+2.72%** on official `RSA-240` (`32.35 ab/s`). Under 8-slot H100 `c230` (`49.96 ab/s`, `11.2x` vs 5060), overlapping CUDA streams exposed Opt 3B's host synchronization cost—while enabling host primality offloading lifted official `RSA-250` by **+18.12%** (`24.64 ab/s`).
 - **Chunk Scaling Law:** Slot-locked sweeps (`R^2 = 0.99497`) and live H100 `2^24..2^31` runs established `2^28–2^30` as H100's practical throughput peak (`178.95 ab/s`).
 
-Full technical essay: <PAGES_URL>
-GitHub repository (CUDA code, H100 scripts, raw data & preprint PDF): <GITHUB_URL>
+Full technical essay: https://hakancet27-dotcom.github.io/gnfs-gpu-lab/
+GitHub repository (CUDA code, H100 scripts, raw data & preprint PDF): https://github.com/hakancet27-dotcom/gnfs-gpu-lab
 
 ---
 
@@ -61,5 +61,5 @@ GitHub repository (CUDA code, H100 scripts, raw data & preprint PDF): <GITHUB_UR
 - **Çapraz Mimari Taşınabilirlik (`glas-gpu-opt`):** Hem `sm_120` hem `sm_90`'da sıfır fark deterministik parite (`sym_diff = 0`) ile RTX 5060'ta **+%7.88–14.63**, H100'de `c210` üzerinde **+%5.25** (`165.23 ab/s`) ve resmi **RSA-240**'ta **+%2.72** (`32.35 ab/s`) kazanç elde edildi.
 - **RSA-768, RSA-250 ve Dürüst Sınırlar:** H100 üzerinde **RSA-768 `49.96 ab/s` (`521.8 H100-gün`, RTX 5060'a göre `11.2x`)**, resmi **RSA-250** ise `GLAS_FLT_HOST_MR=1` ile **+%18.12 (`24.64 ab/s`)** hızlandı. 8 eşzamanlı slotlu H100 `c230` testinde akış çakışmasının `Opt 3B` senkronizasyon maliyetini nasıl etkilediğini ve `2^28–2^30` chunk tatlı noktasını şeffaf biçimde paylaştık.
 
-İngilizce teknik makale ve grafikler: <PAGES_URL>
-GitHub reposu (CUDA kaynakları, H100 test paketi, ham JSON/TXT verileri ve PDF baskı): <GITHUB_URL>
+İngilizce teknik makale ve grafikler: https://hakancet27-dotcom.github.io/gnfs-gpu-lab/
+GitHub reposu (CUDA kaynakları, H100 test paketi, ham JSON/TXT verileri ve PDF baskı): https://github.com/hakancet27-dotcom/gnfs-gpu-lab

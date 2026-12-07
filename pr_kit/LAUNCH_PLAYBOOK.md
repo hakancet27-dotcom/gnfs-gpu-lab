@@ -11,7 +11,7 @@ Your local repository at `GNFS-GPU-Lab` is already initialized and cleanly commi
 1. Create a new public GitHub repository (e.g. `gnfs-gpu-lab`) under your account — do **not** initialize with README/LICENSE (both already exist locally).
 2. Connect and push:
 ```bash
-git remote add origin https://github.com/<USERNAME>/gnfs-gpu-lab.git
+git remote add origin https://github.com/hakancet27-dotcom/gnfs-gpu-lab.git
 git push -u origin main
 ```
 3. Under GitHub **Settings -> Social preview**, upload `docs/figures/social_card.png` (1280x640) so links to GitHub render the summary card automatically.
@@ -19,12 +19,12 @@ git push -u origin main
 
 ---
 
-## Step 2 — Enable GitHub Pages (`<PAGES_URL>`)
+## Step 2 — Enable GitHub Pages (`https://hakancet27-dotcom.github.io/gnfs-gpu-lab/`)
 
 1. Go to GitHub **Settings -> Pages**.
 2. Set **Source**: `Deploy from a branch`.
 3. Set **Branch**: `main`, folder: `/docs`, click **Save**.
-4. Verify `https://<USERNAME>.github.io/gnfs-gpu-lab/` renders the essay, SVG figures, and `<GITHUB_URL>` / PDF links cleanly (takes ~60 seconds).
+4. Verify `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/` renders the essay, SVG figures, and `https://github.com/hakancet27-dotcom/gnfs-gpu-lab` / PDF links cleanly (takes ~60 seconds).
 
 ---
 
@@ -39,9 +39,9 @@ git push -u origin main
 ## Step 4 — Replace Placeholders Before Pasting
 
 In `SHOW_HN.md`, `UPSTREAM_PR_GPU_ROPT.md`, `REDDIT_CUDA_CRYPTO.md`, and `X_THREAD_AND_LINKEDIN.md`, replace:
-- `<GITHUB_URL>` -> `https://github.com/<USERNAME>/gnfs-gpu-lab`
-- `<PAGES_URL>` -> `https://<USERNAME>.github.io/gnfs-gpu-lab/`
-- `<PDF_URL>` -> `https://github.com/<USERNAME>/gnfs-gpu-lab/blob/main/paper/gnfs_gpu_cross_arch.pdf` (or `<EPRINT_URL>`)
+- `https://github.com/hakancet27-dotcom/gnfs-gpu-lab` -> `https://github.com/hakancet27-dotcom/gnfs-gpu-lab`
+- `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/` -> `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/`
+- `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf` -> `https://github.com/hakancet27-dotcom/gnfs-gpu-lab/blob/main/paper/gnfs_gpu_cross_arch.pdf` (or `<EPRINT_URL>`)
 
 ---
 
@@ -49,7 +49,7 @@ In `SHOW_HN.md`, `UPSTREAM_PR_GPU_ROPT.md`, `REDDIT_CUDA_CRYPTO.md`, and `X_THRE
 
 - **Best window:** Tuesday–Thursday, **16:00–17:30 TRT (09:00–10:30 US Eastern)**.
 - **Posting order (same day, spaced cleanly):**
-  1. **Hacker News (`Show HN`)** pointing to `<PAGES_URL>` + post the prepared author first comment within 60 seconds.
+  1. **Hacker News (`Show HN`)** pointing to `https://hakancet27-dotcom.github.io/gnfs-gpu-lab/` + post the prepared author first comment within 60 seconds.
   2. **`cognition-research/cado-nfs-public`** Issue/Discussion (`UPSTREAM_PR_GPU_ROPT.md`) focused on `gpu-ropt` (cleanest unambiguous `2.18x` H100 contribution).
   3. **`r/CUDA`** and **`r/crypto`** (separate tailored posts from `REDDIT_CUDA_CRYPTO.md`, spaced by a few hours).
   4. **X (Twitter)** 5-post visual thread attaching `fig1`..`fig4` + **LinkedIn** portfolio summary.

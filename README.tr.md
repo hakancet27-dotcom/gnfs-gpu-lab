@@ -1,4 +1,4 @@
-> [English README](README.md) · [Interactive Essay](docs/index.html) · [Preprint PDF](paper/gnfs_gpu_cross_arch.pdf)
+> [English README](README.md) · [Interactive Essay](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/) · [Preprint PDF](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf)
 
 # GNFS GPU Lab (`RTX 5060` CUDA Eleme, `gpu-ropt`, `glas-gpu-opt` & RSA-768 / RSA-896 Ar-Ge Konsolu)
 
