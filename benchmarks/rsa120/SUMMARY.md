@@ -7,10 +7,10 @@ Known factors (verified against every run's output):
 `693342667110830181197325401899700641361965863127336680673013`
 
 **Hardware:** laptop, NVIDIA RTX 5060 Laptop GPU (8 GB VRAM, SM 120), 24 threads, WSL2.
-**Software:** `cognition-research/cado-nfs-public` fork — GPU pipeline = `polyselect-gps1` + `gpu-ropt` + `las-glas` (glas-gpu). Note: `las-glas`, `gps1`, and `gpu-ropt` are **not** part of upstream CADO-NFS; they live in the Cognition fork (upstream base `commit b5ca9c4`). CPU pipeline = stock `polyselect` + `ropt` + `las`. Same `params.c120`, `tasks.workdir` per run.
+**Software:** `cognition-research/cado-nfs-public` fork provides `las-glas` (glas-gpu) and `polyselect-gps1` (upstream base `commit b5ca9c4`); `gpu-ropt` is this project's own CUDA implementation (`src/gpu_ropt/`). None of these are part of upstream CADO-NFS. CPU pipeline = stock `polyselect` + `ropt` + `las`. Same `params.c120`, `tasks.workdir` per run.
 **Harness:** `factor.sh` (`cpu` / `gpu` modes; `POLY_IMPORT` for controlled experiments).
 
-> **Scope:** single machine, single GPU, WSL2. All times are wall-clock on this laptop. Run-to-run variance is ±11% (see `../c115-variance/`); medians of 3 are reported where applicable. cuda-mpqs comparisons are a *different algorithm* (MPQS) and are not used for the GPU speedup claim.
+> **Scope:** single machine, single GPU, WSL2. All times are wall-clock on this laptop. Run-to-run variance is ~11% peak-to-peak (±5–6% about the median; see `../c115-variance/`); medians of 3 are reported where applicable. cuda-mpqs comparisons are a *different algorithm* (MPQS) and are not used for the GPU speedup claim.
 
 ## Results
 
@@ -32,7 +32,7 @@ Known factors (verified against every run's output):
 - **Polynomial-quality contribution:** gpu-poly median ~1414 s − polyselect share (~280 s) ≈ ~1130 s vs 1303 s for the imported (weaker) poly → **~13–14%**
 - **Same-poly yield difference:** matrix 525K rows (gpu) vs 661K (cpu) — 21% smaller; bwc 268.6 s vs 419.5 s matches the matrix-ratio² prediction (0.795² ≈ 0.63 → ~265 s expected)
 - **Determinism:** all three gpu runs produced a byte-identical `c120.poly` (MurphyE 3.796e-06); gps1 + gpu-ropt converged reproducibly on this N
-- **Variance:** gpu totals span 1349–1496 s (±11%); consistent with the c115 study (`../c115-variance/META.md`)
+- **Variance:** gpu totals span 1349–1496 s (~11% peak-to-peak, ±5–6% about median); consistent with the c115 study (`../c115-variance/META.md`)
 
 ## Corrected MurphyE convention
 

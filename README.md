@@ -71,7 +71,7 @@ Closing the loop on the consumer pipeline: the real RSA Factoring Challenge **RS
 | GPU full pipeline (median of 3, byte-identical `.poly`) | **1414 s (23 m 34 s)** | **`2.38×`** |
 | GPU + imported CPU polynomial (controlled) | 1303 s | isolates engine |
 
-A controlled run forcing the CPU-selected polynomial (`tasks.polyselect.import`) decomposes the gain: **~2.46× pure sieving-engine speedup** (same polynomial, same params), **~13–14%** from the GPU-chosen polynomial, and a **21% smaller matrix** on `las-glas` (525K vs 661K rows) that matches the `bwc` timing to the square. Run-to-run variance is **±11%** — all raw logs, polynomials, and the methodology are archived under [`benchmarks/`](benchmarks/INDEX.md) (`rsa120/` + `c115-variance/`).
+A controlled run forcing the CPU-selected polynomial (`tasks.polyselect.import`) decomposes the gain: **~2.46× pure sieving-engine speedup** (same polynomial, same params), **~13–14%** from the GPU-chosen polynomial, and a **21% smaller matrix** on `las-glas` (525K vs 661K rows) that matches the `bwc` timing to the square. Run-to-run variance is **~11% peak-to-peak (±5–6% about the median)** — all raw logs, polynomials, and the methodology are archived under [`benchmarks/`](benchmarks/INDEX.md) (`rsa120/` + `c115-variance/`).
 
 *Scope: single machine, single GPU, WSL2; cuda-MPQS figures are a different algorithm (MPQS) and excluded from the speedup claim.*
 
