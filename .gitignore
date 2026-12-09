@@ -19,3 +19,5 @@ pr_kit/_tmp/
 *.bak
 .DS_Store
 Thumbs.db
+gnfs_runs/
+*.lnk

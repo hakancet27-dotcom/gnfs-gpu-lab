@@ -61,6 +61,22 @@ Using canonical RSA-240 phase weights ($w_{\text{poly}} = 0.08$, $w_{\text{sieve
 
 ---
 
+## End-to-End RSA-120 Verification (RTX 5060 Laptop, WSL2)
+
+Closing the loop on the consumer pipeline: the real RSA Factoring Challenge **RSA-120** was factored end-to-end by stock CPU CADO-NFS (`las`) and by the full GPU path (`polyselect-gps1` + `gpu-ropt` + `las-glas`) on the same 8 GB RTX 5060 Laptop.
+
+| Pipeline | Wall time | Speedup |
+| :--- | :--- | :--- |
+| CPU (`las`, params.c120, 24 threads) | **3363 s (56 m 03 s)** | `1.00×` |
+| GPU full pipeline (median of 3, byte-identical `.poly`) | **1414 s (23 m 34 s)** | **`2.38×`** |
+| GPU + imported CPU polynomial (controlled) | 1303 s | isolates engine |
+
+A controlled run forcing the CPU-selected polynomial (`tasks.polyselect.import`) decomposes the gain: **~2.46× pure sieving-engine speedup** (same polynomial, same params), **~13–14%** from the GPU-chosen polynomial, and a **21% smaller matrix** on `las-glas` (525K vs 661K rows) that matches the `bwc` timing to the square. Run-to-run variance is **±11%** — all raw logs, polynomials, and the methodology are archived under [`benchmarks/`](benchmarks/INDEX.md) (`rsa120/` + `c115-variance/`).
+
+*Scope: single machine, single GPU, WSL2; cuda-MPQS figures are a different algorithm (MPQS) and excluded from the speedup claim.*
+
+---
+
 ## Reproducibility & Repository Layout
 
 ### Repository Structure
@@ -68,6 +84,7 @@ Using canonical RSA-240 phase weights ($w_{\text{poly}} = 0.08$, $w_{\text{sieve
 - `src/glas_opt/` — Modified CUDA sieve core (`sieve_core_gpu_opt.cu` implementing Opt 3A + Opt 3B)
 - `phase4_h100/` — Self-contained H100 cloud reproducibility bundle (`setup_and_build_h100.sh`, `run_phase4_h100_suite.py`, `params/`, `polys/`, `finalize_h100.py`)
 - `reports/` — Raw verified JSON/CSV/TXT benchmark outputs (`phase4_h100_report.json`, `h100_gpu_stage_stats.txt`, `glas_opt3_bench.json`, `final_capstone_c230_report.json`, `gpu_ropt_bench.json`, `ropt_phase1_report.json`, `exp3_validation_and_roofline.json`, `sonnet_3checks_report.json`, `gpu_regime_bench_results.csv`, `native_vram_ladder.csv`, and `PAPER_DRAFT.md`)
+- `benchmarks/` — End-to-end raw-data archive: `rsa120/` (full CPU-vs-GPU verification, logs + polynomials) and `c115-variance/` (run-to-run variance study)
 - `docs/` — GitHub Pages interactive technical essay (`index.html`, `styles.css`, `figures/`)
 - `paper/` — IACR ePrint / arXiv English LaTeX manuscript, BibTeX, PDF figures, and compiled `gnfs_gpu_cross_arch.pdf`
 - `app/` — FastAPI + WSL2 local Research Console & Paper Reader (`python run.py` → `http://127.0.0.1:8795`)
