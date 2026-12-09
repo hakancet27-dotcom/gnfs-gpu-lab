@@ -35,6 +35,13 @@ Known factors (verified against every run's output):
 - **Determinism:** all three gpu runs produced a byte-identical `c120.poly` (MurphyE 3.796e-06); gps1 + gpu-ropt converged reproducibly on this N
 - **Variance:** gpu totals span 1349–1496 s (~11% peak-to-peak, ±5–6% about median); consistent with the c115 study (`../c115-variance/META.md`)
 
+## Open leads from log forensics
+
+Two findings from the same controlled WU (`GLAS_GPU_STATS=1`, `q=780000-790000`, 2.9 s wall):
+
+- **Cofactorization knobs appear inert:** `GLAS_ECM_CURVES=50 GLAS_ECM_B=2000` produced a byte-identical report count (48,196) and identical survivor/facul counters (70,164). The 2LP yield gap is therefore likely structural (2LP cutoff / shallow cofactor path), not a tunable ECM-effort issue — worth checking `GLAS_COFAC_*` (`ORDER`, `BATCH`, `ADAPT`, `HYBRID`, `GPU`) next.
+- **Host-sync dominates GPU wall time:** siever-state breakdown shows `sync_ctr` ~43.8% + `sync_out` ~41.8% of span — ~85% of GPU-side time is host synchronization, not math. `fill`+`filter`+`ecm` kernels total <2 s of the 2.9 s WU. Closing the host-gap (deeper pipelining / device-side queuing) is the largest remaining sieve-side lever and may also explain why Opt3 stays neutral on H100.
+
 ## Corrected MurphyE convention
 
 In this CADO-NFS version **higher MurphyE = better polynomial** (`polyselect/murphyE.cpp`: E = mean of Dickman-rho products over sample points; `ropt_stage2.cpp` tracks the maximum as `best_MurphyE`). cpu poly 3.581e-06 < gpu poly 3.796e-06 → the gpu-selected polynomial is ~6% better.
