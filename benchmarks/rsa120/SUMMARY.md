@@ -30,7 +30,7 @@ Known factors (verified against every run's output):
 
 - **Pure sieving-engine speedup (same poly, same params):** sieve ~2100 s (cpu) → ~855 s (gpu) ≈ **2.46×**
 - **Polynomial-quality contribution:** gpu-poly median ~1414 s − polyselect share (~280 s) ≈ ~1130 s vs 1303 s for the imported (weaker) poly → **~13–14%**
-- **Same-poly yield difference:** matrix 525K rows (gpu) vs 661K (cpu) — 21% smaller; bwc 268.6 s vs 419.5 s matches the matrix-ratio² prediction (0.795² ≈ 0.63 → ~265 s expected)
+- **Per-q yield is *lower* on las-glas:** median ~33.3k relations/workunit vs ~45.1k for cpu `las` (~26% fewer) — the 2.46× is pure throughput, not yield. The smaller matrix (525K vs 661K rows) is better explained by stopping-point overshoot (gpu stopped at ~15.0M relations vs cpu ~16.05M against the same 15M target) than by yield; bwc 268.6 s vs 419.5 s still matches the matrix-ratio² prediction (0.795² ≈ 0.63 → ~265 s expected)
 - **Determinism:** all three gpu runs produced a byte-identical `c120.poly` (MurphyE 3.796e-06); gps1 + gpu-ropt converged reproducibly on this N
 - **Variance:** gpu totals span 1349–1496 s (~11% peak-to-peak, ±5–6% about median); consistent with the c115 study (`../c115-variance/META.md`)
 
