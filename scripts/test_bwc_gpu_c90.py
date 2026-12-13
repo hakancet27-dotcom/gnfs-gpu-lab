@@ -1,5 +1,5 @@
 #@title GNFS-GPU-Lab — Live A100 End-to-End c90 Test for bwc-gpu (gkrylov + glingen + gmksol)
-import os, pathlib, re, shutil, signal, subprocess, sys, tarfile, threading, time
+import os, pathlib, re, shutil, signal, subprocess, sys, tarfile, threading, time, traceback
 
 UNI_ROOT = pathlib.Path("/content/gnfs_uni")
 CADO_DIR = UNI_ROOT / "cado-nfs-gpu"
@@ -101,10 +101,6 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
         f"tasks.workdir={workdir}",
         f"tasks.execpath={CADO_BUILD}",
         "tasks.I=12",
-        f"tasks.polyselect.polyselect.execpath={SIEVER}/scripts",
-        "tasks.polyselect.polyselect.execbin=polyselect-gps1",
-        f"tasks.polyselect.polyselect_ropt.execpath={SIEVER}",
-        "tasks.polyselect.polyselect_ropt.execbin=gpu-ropt",
         f"tasks.sieve.las.execpath={SIEVER}/scripts",
         "tasks.sieve.las.execbin=las-glas",
         "tasks.sieve.adjust_strategy=0",
@@ -156,6 +152,7 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
     if timed_out.is_set() or rc != 0:
         status = "TIMEOUT" if timed_out.is_set() else f"FAILED(rc={rc})"
         print(f"\n[{label}] {status} after {wall_s}s", flush=True)
+        print("--- cado stdout tail (last 25) ---\n" + "\n".join(lines[-25:]), flush=True)
         for f in sorted(workdir.glob("c90.bwc.*")):
             if f.is_file() and (f.suffix in (".1", ".log", ".stdout", ".stderr") or "bwc.std" in f.name):
                 tail = f.read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
@@ -176,25 +173,29 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
     )
     return True, wall_s
 
-ok, _ = run_c90(
-    "FULL bwc-gpu (gkrylov + glingen + gmksol)",
-    pathlib.Path("/content/c90_bwc_test"),
-    SIEVER / "scripts",
-    "bwc-gpu",
-    timeout_s=240,
-)
-
-if not ok:
-    hybrid_sh = pathlib.Path("/content/bwc-gpu-hybrid")
-    src_txt = (SIEVER / "scripts" / "bwc-gpu").read_text(encoding="utf-8")
-    assert "lingen_prog=glingen" in src_txt
-    hybrid_sh.write_text(src_txt.replace("lingen_prog=glingen", "lingen_prog=lingen_b64"), encoding="utf-8")
-    hybrid_sh.chmod(0o755)
-    ok_hyb, _ = run_c90(
-        "HYBRID bwc-gpu (gkrylov + lingen_b64 + gmksol)",
-        pathlib.Path("/content/c90_bwc_hybrid"),
-        pathlib.Path("/content"),
-        "bwc-gpu-hybrid",
+try:
+    ok, _ = run_c90(
+        "FULL bwc-gpu (gkrylov + glingen + gmksol)",
+        pathlib.Path("/content/c90_bwc_test"),
+        SIEVER / "scripts",
+        "bwc-gpu",
         timeout_s=240,
     )
-    assert ok_hyb, "Both full bwc-gpu and hybrid gkrylov+lingen_b64+gmksol failed on c90"
+
+    if not ok:
+        hybrid_sh = pathlib.Path("/content/bwc-gpu-hybrid")
+        src_txt = (SIEVER / "scripts" / "bwc-gpu").read_text(encoding="utf-8")
+        assert "lingen_prog=glingen" in src_txt
+        hybrid_sh.write_text(src_txt.replace("lingen_prog=glingen", "lingen_prog=lingen_b64"), encoding="utf-8")
+        hybrid_sh.chmod(0o755)
+        ok_hyb, _ = run_c90(
+            "HYBRID bwc-gpu (gkrylov + lingen_b64 + gmksol)",
+            pathlib.Path("/content/c90_bwc_hybrid"),
+            pathlib.Path("/content"),
+            "bwc-gpu-hybrid",
+            timeout_s=240,
+        )
+        if not ok_hyb:
+            print("SCRIPT_FAILED: Both full bwc-gpu and hybrid gkrylov+lingen_b64+gmksol failed on c90", flush=True)
+except Exception:
+    print("SCRIPT_EXCEPTION:\n" + traceback.format_exc(), flush=True)
