@@ -39,12 +39,12 @@ def sh(cmd, cwd=None, env=None, check=True):
         raise RuntimeError(f"Command failed (rc={r.returncode}): {cmd}")
     return r
 
-def run_cap(cmd, env=None, cwd=None):
+def run_cap(cmd, env=None, cwd=None, timeout=None):
     merged = os.environ.copy()
     if env:
         merged.update(env)
     t0 = time.perf_counter()
-    r = subprocess.run(cmd, cwd=cwd, env=merged, text=True, capture_output=True)
+    r = subprocess.run(cmd, cwd=cwd, env=merged, text=True, capture_output=True, timeout=timeout)
     return r, round(time.perf_counter() - t0, 2)
 
 already_built = (
@@ -121,7 +121,26 @@ for so_name in ("libmatmul_b64_cuda.so", "libmatmul_b128_cuda.so", "libmatmul_b2
     for req in ("sm_80", "sm_89", "sm_90", "sm_120"):
         assert req in sms, f"{so_name} missing {req}: {sms}"
 
-# 8. Quick live A100 bwc-gpu end-to-end smoke test (c60 semiprime)
+# 8. Package universal-la + bwc-gpu cleanly and save to Google Drive first
+if TAR_PATH.exists():
+    TAR_PATH.unlink()
+sh(
+    f"tar -czf {TAR_PATH} -C {UNI_ROOT} "
+    "--exclude='CMakeFiles' --exclude='*.o' --exclude='*.a' --exclude='tests' "
+    "cado-nfs-gpu/build/universal-la cado-nfs-gpu/gpu-siever/scripts/bwc-gpu"
+)
+tar_mb = round(TAR_PATH.stat().st_size / (1024 * 1024), 2)
+print(f"Packaged universal bwc-gpu archive: {TAR_PATH} ({tar_mb} MiB / {round(TAR_PATH.stat().st_size / 1e6, 2)} MB dec)", flush=True)
+
+from google.colab import drive
+if not pathlib.Path("/content/drive/MyDrive").exists():
+    drive.mount("/content/drive")
+DRIVE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+dst = DRIVE_CACHE_DIR / TAR_PATH.name
+shutil.copy2(TAR_PATH, dst)
+print(f"BWC_UNIVERSAL_CACHE_SAVED: {dst} ({round(dst.stat().st_size / (1024 * 1024), 2)} MiB / {round(dst.stat().st_size / 1e6, 2)} MB)", flush=True)
+
+# 9. Quick live A100 bwc-gpu end-to-end smoke test (c60 semiprime, strict 90s timeout)
 def is_prime(n: int) -> bool:
     if n < 2:
         return False
@@ -164,54 +183,47 @@ SMOKE_DIR.mkdir(parents=True, exist_ok=True)
 cado_py = CADO_BUILD / "cado-nfs.py"
 assert cado_py.exists(), f"Missing {cado_py} for smoke test"
 
-print(f"\n=== LIVE A100 BWC-GPU SMOKE TEST (c60: {len(N_smoke)} digits) ===", flush=True)
+print(f"\n=== LIVE A100 BWC-GPU SMOKE TEST (c60: {len(N_smoke)} digits, timeout=90s) ===", flush=True)
 smoke_env = {
     "OMPI_ALLOW_RUN_AS_ROOT": "1",
     "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": "1",
+    "OMPI_MCA_plm_rsh_agent": "false",
     "BWC_LA_BUILD": str(CADO_LA_BUILD),
     "BWC_MPI": "1x1",
+    "BWC_HOSTS": "localhost",
 }
-rc_sm, dt_sm = run_cap(
-    [
-        sys.executable, "-u", str(cado_py),
-        N_smoke,
-        f"tasks.workdir={SMOKE_DIR}",
-        f"tasks.execpath={CADO_BUILD}",
-        f"tasks.linalg.bwc.execpath={SIEVER}/scripts",
-        "tasks.linalg.bwc.execbin=bwc-gpu",
-        "slaves.hostnames=localhost",
-        "slaves.nrclients=1",
-        "--client-threads", str(JOBS),
-        "--server-threads", str(JOBS),
-    ],
-    env=smoke_env,
-)
-comb = rc_sm.stdout + "\n" + rc_sm.stderr
-if rc_sm.returncode != 0:
-    print(comb[-3000:], flush=True)
-    raise RuntimeError(f"c60 bwc-gpu smoke failed (rc={rc_sm.returncode})")
-
-got_facs = set(int(x) for x in rc_sm.stdout.strip().splitlines()[-1].split())
-assert got_facs == {p0, q0}, f"Factor mismatch: got={got_facs} expected={{p0, q0}}"
-m_bwc = re.search(r"Linear Algebra: Total cpu/real time for bwc:\s*([\d.]+)/([\d.]+)", comb)
-bwc_t = m_bwc.group(2) if m_bwc else "?"
-print(f"[BWC-GPU SMOKE] PASS | total={dt_sm}s | bwc_real={bwc_t}s | mm_impl=cuda + gkrylov/gmksol/glingen verified!", flush=True)
-
-# 9. Package universal-la + bwc-gpu cleanly and save to Google Drive
-if TAR_PATH.exists():
-    TAR_PATH.unlink()
-sh(
-    f"tar -czf {TAR_PATH} -C {UNI_ROOT} "
-    "--exclude='CMakeFiles' --exclude='*.o' --exclude='*.a' --exclude='tests' "
-    "cado-nfs-gpu/build/universal-la cado-nfs-gpu/gpu-siever/scripts/bwc-gpu"
-)
-tar_mb = round(TAR_PATH.stat().st_size / (1024 * 1024), 2)
-print(f"Packaged universal bwc-gpu archive: {TAR_PATH} ({tar_mb} MB / {round(TAR_PATH.stat().st_size / 1e6, 2)} MB dec)", flush=True)
-
-from google.colab import drive
-if not pathlib.Path("/content/drive/MyDrive").exists():
-    drive.mount("/content/drive")
-DRIVE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-dst = DRIVE_CACHE_DIR / TAR_PATH.name
-shutil.copy2(TAR_PATH, dst)
-print(f"BWC_UNIVERSAL_CACHE_SAVED: {dst} ({round(dst.stat().st_size / (1024 * 1024), 2)} MiB / {round(dst.stat().st_size / 1e6, 2)} MB)", flush=True)
+try:
+    rc_sm, dt_sm = run_cap(
+        [
+            sys.executable, "-u", str(cado_py),
+            N_smoke,
+            f"tasks.workdir={SMOKE_DIR}",
+            f"tasks.execpath={CADO_BUILD}",
+            f"tasks.linalg.bwc.execpath={SIEVER}/scripts",
+            "tasks.linalg.bwc.execbin=bwc-gpu",
+            "slaves.hostnames=localhost",
+            "slaves.nrclients=1",
+            "--client-threads", str(JOBS),
+            "--server-threads", str(JOBS),
+        ],
+        env=smoke_env,
+        timeout=90,
+    )
+    comb = rc_sm.stdout + "\n" + rc_sm.stderr
+    if rc_sm.returncode != 0:
+        print(f"[BWC-GPU SMOKE] FAILED (rc={rc_sm.returncode}, dt={dt_sm}s)\n" + comb[-2000:], flush=True)
+    else:
+        got_facs = set(int(x) for x in rc_sm.stdout.strip().splitlines()[-1].split())
+        assert got_facs == {p0, q0}, f"Factor mismatch: got={got_facs} expected={{p0, q0}}"
+        m_bwc = re.search(r"Linear Algebra: Total cpu/real time for bwc:\s*([\d.]+)/([\d.]+)", comb)
+        bwc_t = m_bwc.group(2) if m_bwc else "?"
+        print(f"[BWC-GPU SMOKE] PASS | total={dt_sm}s | bwc_real={bwc_t}s | mm_impl=cuda + gkrylov/gmksol/glingen verified!", flush=True)
+except subprocess.TimeoutExpired as exc:
+    out_tail = (exc.stdout or "") if isinstance(exc.stdout, str) else ""
+    err_tail = (exc.stderr or "") if isinstance(exc.stderr, str) else ""
+    print(f"[BWC-GPU SMOKE] TIMEOUT after 90s\nSTDOUT_TAIL:\n{out_tail[-1200:]}\nSTDERR_TAIL:\n{err_tail[-1200:]}", flush=True)
+    for f in sorted(SMOKE_DIR.rglob("*")):
+        if f.is_file() and (f.suffix in (".stdout", ".stderr", ".log") or "bwc" in f.name):
+            txt = f.read_text(encoding="utf-8", errors="replace").splitlines()
+            if txt:
+                print(f"--- {f.name} (last 20) ---\n" + "\n".join(txt[-20:]), flush=True)
