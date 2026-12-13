@@ -1,0 +1,44 @@
+{
+  "gpu": "NVIDIA L4",
+  "sm_arch": 89,
+  "vram": "23034 MiB",
+  "host_ram_gib": 53.0,
+  "cuda_nvcc": "13.0",
+  "nproc": 12,
+  "build_s": 501.5,
+  "params": "params.c130 (I=13, lim0=6000000, lim1=7500000, lpb0=28, lpb1=29, mfb0=54, mfb1=57)",
+  "poly": "cado-nfs parameters/polynomials/c130.poly",
+  "cpu_las_slice": {
+    "q0": 750000,
+    "q1": 751000,
+    "rels": 9575,
+    "wall_s": 6.08,
+    "overflows": 0,
+    "rel_per_s": 1574.8
+  },
+  "glas_gpu_scan": {
+    "96": {
+      "q0": 750000,
+      "q1": 760000,
+      "rels": 96000,
+      "wall_s": 3.11,
+      "overflows": 0,
+      "gpu_chunk_span_s": 2.56,
+      "gpu_holes_pct": 0.0,
+      "rel_per_s_wall": 30868.2,
+      "est_full_30M_sieve_min": 16.2
+    },
+    "2": {
+      "q0": 750000,
+      "q1": 760000,
+      "rels": 117456,
+      "wall_s": 3.48,
+      "overflows": 0,
+      "rel_per_s_wall": 33751.7,
+      "est_full_30M_sieve_min": 14.8,
+      "vs_stock96_rels_pct": 22.35,
+      "vs_stock96_rate_pct": 9.34,
+      "vs_cpu12_las_speedup": 21.43
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # GNFS-GPU-Lab: Cross-Architecture CUDA Optimization for GNFS (`RTX 5060 sm_120 -> Live H100 SXM5 sm_90`)
 
-> [Interactive Technical Essay](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/) · [Preprint PDF (IACR ePrint format)](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf) · [LaTeX Source](paper/gnfs_gpu_cross_arch.tex) · [Türkçe README](README.tr.md)
+> [Interactive Technical Essay](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/) · [Preprint PDF (IACR ePrint format)](https://hakancet27-dotcom.github.io/gnfs-gpu-lab/gnfs_gpu_cross_arch.pdf) · [LaTeX Source](paper/gnfs_gpu_cross_arch.tex) · [Open in Colab (`c130` Scan)](https://colab.research.google.com/github/hakancet27-dotcom/gnfs-gpu-lab/blob/main/notebooks/c130_colab_scan.ipynb) · [Türkçe README](README.tr.md)
 
 **GNFS-GPU-Lab** investigates how much real, architecture-portable speedup can be engineered in CADO-NFS's General Number Field Sieve (GNFS) pipeline on a **single 8 GB consumer GPU (NVIDIA RTX 5060 Laptop, `sm_120`, 26 SM)** — and then tests every claim, kernel optimization, and scaling law live on a **cloud NVIDIA H100 80 GB HBM3 SXM5 (`sm_90`, 132 SM, 26 vCPU)** for **$3.60 total cloud compute**.
 
@@ -77,6 +77,16 @@ A controlled run forcing the CPU-selected polynomial (`tasks.polyselect.import`)
 
 ---
 
+## Third Architecture (`NVIDIA L4 sm_89` Ada) & Conway Climb `777` Discovery (`FF`)
+
+Extending beyond Blackwell (`sm_120`) and Hopper (`sm_90`), we tested **Ada Lovelace (`NVIDIA L4`, `sm_89`, `23,034 MiB VRAM`, `58 SMs`, `12 vCPU`, `53.0 GiB RAM`, CUDA `13.0`)**:
+
+- **Breaking the `sm_90+` build gate:** Guarding `cooperative_groups::this_cluster()` / `cluster.sync()` / `cluster.map_shared_rank()` inside `fill_row_cluster_window` under `#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900` (falling back to `__syncthreads()` when `C == 1`) lets `glas-gpu`, `gps1`, and `gpu-ropt` compile cleanly on `sm_89` and execute with **`0` bucket overflows** and **`0.00%` GPU scheduling holes**.
+- **Controlled `c130` `GLAS_SKIP_BOUND` verification (`q0=750,000`, `I=13`):** Stock `GLAS_SKIP_BOUND=96` yielded `96,000` rels in `3.11 s` (`30,868.2 rel/s`), while **`GLAS_SKIP_BOUND=2` yielded `117,456` rels in `3.48 s` (`33,751.7 rel/s`)** — **`+22.35%` more relations** and **`+9.34%` higher wall rate** (`21.43×` vs. 12-thread CPU `las` at `1,574.8 rel/s`).
+- **End-to-end discovery (`Conway Climb 777` term 77, `c115` → FactorDB [`FF`](https://factordb.com/index.php?id=1100000004709961524)):** The full GPU pipeline (`gps1` + `gpu-ropt` + `las-glas`, `GLAS_SKIP_BOUND=2`) factored the previously unbroken 115-digit cofactor (`1100000004709961524`) in **`1189.81 s` (`19 m 50 s`)**, recovering verified `47`-digit and `68`-digit primes (`status: C -> FF` on FactorDB). Stage comparison vs. the local `24`-thread RTX 5060 (`sm_120`) confirms our host-bottleneck thesis: L4 cut GPU `ropt` (`59.42 s` vs `86.72 s`) and residual GPU sieve+poly1 (`~558.6 s` vs `~767.2 s`), while the `12 vCPU` cloud host stretched `filter + bwc + sqrt` to `570 s` vs `~192 s` locally ([`benchmarks/l4-sm89-conway777/`](benchmarks/l4-sm89-conway777/SUMMARY.md)).
+
+---
+
 ## Reproducibility & Repository Layout
 
 ### Repository Structure
@@ -84,14 +94,15 @@ A controlled run forcing the CPU-selected polynomial (`tasks.polyselect.import`)
 - `src/glas_opt/` — Modified CUDA sieve core (`sieve_core_gpu_opt.cu` implementing Opt 3A + Opt 3B)
 - `phase4_h100/` — Self-contained H100 cloud reproducibility bundle (`setup_and_build_h100.sh`, `run_phase4_h100_suite.py`, `params/`, `polys/`, `finalize_h100.py`)
 - `reports/` — Raw verified JSON/CSV/TXT benchmark outputs (`phase4_h100_report.json`, `h100_gpu_stage_stats.txt`, `glas_opt3_bench.json`, `final_capstone_c230_report.json`, `gpu_ropt_bench.json`, `ropt_phase1_report.json`, `exp3_validation_and_roofline.json`, `sonnet_3checks_report.json`, `gpu_regime_bench_results.csv`, `native_vram_ladder.csv`, and `PAPER_DRAFT.md`)
-- `benchmarks/` — End-to-end raw-data archive: `rsa120/` (full CPU-vs-GPU verification, logs + polynomials) and `c115-variance/` (run-to-run variance study)
+- `benchmarks/` — End-to-end raw-data archive: `rsa120/` (full CPU-vs-GPU verification, logs + polynomials), `c115-variance/` (run-to-run variance study), and `l4-sm89-conway777/` (`NVIDIA L4 sm_89` portability, `c130` scan, and `Conway Climb 777` FactorDB `FF` audit trail)
+- `notebooks/` — Google Colab reproducible runner ([`c130_colab_scan.ipynb`](notebooks/c130_colab_scan.ipynb))
 - `docs/` — GitHub Pages interactive technical essay (`index.html`, `styles.css`, `figures/`)
 - `paper/` — IACR ePrint / arXiv English LaTeX manuscript, BibTeX, PDF figures, and compiled `gnfs_gpu_cross_arch.pdf`
 - `app/` — FastAPI + WSL2 local Research Console & Paper Reader (`python run.py` → `http://127.0.0.1:8795`)
 - `scripts/` — Profiling utilities (`ropt_stage2_prof.cpp`) and figure generator (`generate_pr_figures.py`)
 - `pr_kit/` — Upstream PR template (`gpu-ropt`), Show HN, Reddit, IACR ePrint submission, and launch drafts
 
-### Build & Verify on CUDA (`sm_90` / `sm_120`)
+### Build & Verify on CUDA (`sm_89` / `sm_90` / `sm_120`)
 
 Upstream base: `cognition-research/cado-nfs-public` (`commit b5ca9c4`, `gpu-siever`).
 

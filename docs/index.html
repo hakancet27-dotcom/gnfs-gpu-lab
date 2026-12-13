@@ -228,8 +228,18 @@
       </p>
     </section>
 
+    <section id="l4-sm89" class="prose-col">
+      <h2>8. Third Architecture (NVIDIA L4 <code>sm_89</code>) &amp; FactorDB Discovery</h2>
+      <p>
+        Testing a third CUDA architecture — <strong>Ada Lovelace</strong> (<code>NVIDIA L4</code>, <code>sm_89</code>, 58 SMs, 100 KB SMEM/SM, 23,034 MiB VRAM, 12 vCPU, CUDA 13.0) via our <a href="https://colab.research.google.com/github/hakancet27-dotcom/gnfs-gpu-lab/blob/main/notebooks/c130_colab_scan.ipynb">reproducible Colab notebook</a> — required only a four-line <code>#if __CUDA_ARCH__ &gt;= 900</code> cluster guard around <code>fill_row_cluster_window</code> in <code>sieve_core_gpu.cu</code> (when <code>C == 1</code>). With zero overflows and <code>0.00%</code> GPU holes, the controlled <code>c130</code> scan reconfirmed the RSA-120 yield fix: <code>GLAS_SKIP_BOUND=2</code> produced <strong>117,456</strong> relations in <code>3.48 s</code> (<code>33,751.7 rel/s</code>, <strong>21.43&times;</strong> vs. 12-thread CPU <code>las</code>) versus <code>96,000</code> (<code>30,868.2 rel/s</code>) at stock <code>96</code> (<strong>+22.35%</strong> relations).
+      </p>
+      <p>
+        End-to-end on the same L4 runtime, the full GPU pipeline factored the previously unbroken 115-digit cofactor in John Conway&rsquo;s <em>Climb to a Prime</em> sequence (<code>Base 10, 777</code>, term 77, <a href="https://factordb.com/index.php?id=1100000004709961524">FactorDB <code>1100000004709961524</code></a> &rarr; updated <code>C &rarr; FF</code>) in <strong>1189.81 s</strong>, recovering 47-digit and 68-digit primes. Comparing stages against the local 24-thread RTX 5060 (<code>sm_120</code>) reinforces our Amdahl model: L4 reduced GPU <code>ropt</code> (<code>59.42 s</code> vs. <code>86.72 s</code>) and residual sieve/poly1 time (<code>~558.6 s</code> vs. <code>~767.2 s</code>), while the 12-vCPU cloud host shifted <code>filter + bwc + sqrt</code> from <code>~192 s</code> up to <code>570 s</code> (<a href="https://github.com/hakancet27-dotcom/gnfs-gpu-lab/tree/main/benchmarks/l4-sm89-conway777"><code>benchmarks/l4-sm89-conway777/</code></a>).
+      </p>
+    </section>
+
     <section id="reproduce" class="prose-col">
-      <h2>8. Reproduce Locally or on Cloud CUDA</h2>
+      <h2>9. Reproduce Locally or on Cloud CUDA</h2>
       <p>
         All CUDA files live in <code>src/gpu_ropt/</code> and <code>src/glas_opt/</code>, H100 automation scripts in <code>phase4_h100/bundle/</code>, and raw telemetry JSON/CSV/TXT artifacts in <code>reports/</code>.
       </p>

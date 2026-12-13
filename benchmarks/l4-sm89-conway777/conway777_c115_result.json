@@ -1,0 +1,42 @@
+{
+  "target": "Conway Climb Base 10, Start 777, Term 77 (c115 cofactor)",
+  "factordb_id": "1100000004709961524",
+  "factordb_status": "FF",
+  "hardware": {
+    "gpu": "NVIDIA L4",
+    "sm_arch": 89,
+    "vram": "23034 MiB",
+    "nproc": 12,
+    "host_ram_gib": 53.0
+  },
+  "pipeline": "gps1 + gpu-ropt + las-glas (GLAS_SKIP_BOUND=2, adjust_strategy=0)",
+  "N": "3368094668880119569588929119818857578712958409740172067939033485612324273184143984460597250695736366113079058467343",
+  "digits": 115,
+  "wall_s": 1189.81,
+  "cado_elapsed_s": 1188.73,
+  "cado_cpu_s": 4338.11,
+  "factors": [
+    "85425682724876584324586740285825459725405268361",
+    "39427190529193227503558553253405530297739538839399594561176896104663"
+  ],
+  "factor_digits": [47, 68],
+  "product_match": true,
+  "all_prime": true,
+  "stage_timings_s": {
+    "polyselect_ropt_wall": 59.42,
+    "polyselect_ropt_rootsieve": 58.32,
+    "makefb_real": 0.435792,
+    "dup1_real": 16.0253,
+    "dup2_real": 69.5576,
+    "purge_real": 20.9298,
+    "merge_real": 8.57025,
+    "bwc_real": 352.14,
+    "bwc_krylov_wct": 179.1,
+    "bwc_krylov_iters": 17500,
+    "bwc_lingen_wct": 47.19,
+    "bwc_mksol_wct": 87.78,
+    "bwc_mksol_iters": 10000,
+    "characters_real": 5.5987,
+    "sqrt_real": 97.485
+  }
+}
