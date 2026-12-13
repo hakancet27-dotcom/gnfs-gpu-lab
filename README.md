@@ -87,6 +87,15 @@ Extending beyond Blackwell (`sm_120`) and Hopper (`sm_90`), we tested **Ada Love
 
 ---
 
+## Fourth Architecture (`NVIDIA A100 sm_80` Ampere), Universal Fatbinary & `331#/5 - 1` (`c133`) Discovery
+
+Extending to a fourth CUDA generation — **Ampere (`NVIDIA A100-SXM4-40GB`, `sm_80`, `40,960 MiB VRAM`, `12 vCPU`, CUDA `13.0`)** — we built a single relocatable **Universal Fatbinary** (`sm_80, sm_89, sm_90, sm_120`, `x86-64-v3`, `53.88 MiB` via [`scripts/build_universal_colab.py`](scripts/build_universal_colab.py)) verified with `cuobjdump --list-elf` across `glas-gpu`, `glas-gpu-opt`, `gpu-ropt`, `libmatmul_b64_cuda.so`, and `libbwclingenft_cuda.so`:
+
+- **Controlled `c130` A100 benchmark (`q0=750,000`, `I=13`):** Stock `GLAS_SKIP_BOUND=96` yielded `96,000` rels in `2.03 s` (`47,290.6 rel/s`), while **`GLAS_SKIP_BOUND=2` (`glas-gpu` and `glas-gpu-opt`) yielded `117,456` rels in `2.07 s` (`56,742.0 rel/s`)** — **`+22.35%` more relations**, **`+20.0%` net `rel/s`**, `0` overflows, **`1.68×` vs. L4**, and **`36.0×` vs. 12-thread CPU `las`**.
+- **End-to-end discovery (`331#/5 - 1`, `c133`, [FactorDB `1100000000001535440` `FF`](https://factordb.com/index.php?id=1100000000001535440)):** [`scripts/run_c133_a100.py`](scripts/run_c133_a100.py) (`gps1` + `gpu-ropt` + `glas-gpu-opt` `SB=2` + `qrange=40000`) factored the previously unbroken 133-digit composite (in FactorDB since before Nov 2018) in **`5,335.4 s` (`88 m 55 s`)** into verified `35`-digit and `99`-digit primes (`status: C -> FF`). `glas-gpu-opt` collected **`55,233,660` relations in `~8 m 32 s` (`9.6%` of total time)**, leaving **`52.2%` (`2,786.75 s` / `46 m 27 s`) inside 12-vCPU `bwc`** — starkly proving that GPU `bwc` (`mm_impl=cuda`) is now the primary lever past `c133` ([`benchmarks/a100-sm80-primorial331/`](benchmarks/a100-sm80-primorial331/SUMMARY.md)).
+
+---
+
 ## Reproducibility & Repository Layout
 
 ### Repository Structure
@@ -94,7 +103,7 @@ Extending beyond Blackwell (`sm_120`) and Hopper (`sm_90`), we tested **Ada Love
 - `src/glas_opt/` — Modified CUDA sieve core (`sieve_core_gpu_opt.cu` implementing Opt 3A + Opt 3B)
 - `phase4_h100/` — Self-contained H100 cloud reproducibility bundle (`setup_and_build_h100.sh`, `run_phase4_h100_suite.py`, `params/`, `polys/`, `finalize_h100.py`)
 - `reports/` — Raw verified JSON/CSV/TXT benchmark outputs (`phase4_h100_report.json`, `h100_gpu_stage_stats.txt`, `glas_opt3_bench.json`, `final_capstone_c230_report.json`, `gpu_ropt_bench.json`, `ropt_phase1_report.json`, `exp3_validation_and_roofline.json`, `sonnet_3checks_report.json`, `gpu_regime_bench_results.csv`, `native_vram_ladder.csv`, and `PAPER_DRAFT.md`)
-- `benchmarks/` — End-to-end raw-data archive: `rsa120/` (full CPU-vs-GPU verification, logs + polynomials), `c115-variance/` (run-to-run variance study), and `l4-sm89-conway777/` (`NVIDIA L4 sm_89` portability, `c130` scan, and `Conway Climb 777` FactorDB `FF` audit trail)
+- `benchmarks/` — End-to-end raw-data archive: `rsa120/`, `c115-variance/`, `l4-sm89-conway777/` (`NVIDIA L4 sm_89`, `Conway Climb 777` `FF`), and `a100-sm80-primorial331/` (`NVIDIA A100 sm_80` universal fatbinary, `c130`, and `331#/5 - 1` `c133`)
 - `notebooks/` — Google Colab reproducible runner ([`c130_colab_scan.ipynb`](notebooks/c130_colab_scan.ipynb))
 - `docs/` — GitHub Pages interactive technical essay (`index.html`, `styles.css`, `figures/`)
 - `paper/` — IACR ePrint / arXiv English LaTeX manuscript, BibTeX, PDF figures, and compiled `gnfs_gpu_cross_arch.pdf`

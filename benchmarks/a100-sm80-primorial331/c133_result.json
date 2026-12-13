@@ -1,0 +1,22 @@
+{
+  "target": "331#/5 - 1 (c133)",
+  "factordb_id": "1100000000001535440",
+  "factordb_status": "FF",
+  "factordb_account": "hakancetin",
+  "N": "1281723795614394493421808338595475589472283821952237521038240911821033818884509381256217913593131660328018583686649613506827278448933",
+  "digits": 133,
+  "pipeline": "gps1 + gpu-ropt + las-glas (glas-gpu-opt, GLAS_SKIP_BOUND=2, qrange=40000, adjust_strategy=0)",
+  "wall_s": 5336.76,
+  "cado_cpu_s": 27877.8,
+  "cado_elapsed_s": 5335.4,
+  "factors": [
+    "10708329571971815925518854399963423",
+    "119694092995531493962291690856244802596727746404613577620796706140002173864924990689946495102253371"
+  ],
+  "factor_digits": [
+    35,
+    99
+  ],
+  "product_match": true,
+  "all_prime": true
+}
