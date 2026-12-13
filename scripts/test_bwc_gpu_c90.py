@@ -20,7 +20,16 @@ if not (CADO_BUILD / "cado-nfs.py").exists() or not (CADO_LA_BUILD / "linalg" / 
         with tarfile.open(arc, "r:gz") as tf:
             tf.extractall(UNI_ROOT)
 
-for p in [*(SIEVER / "scripts").glob("*"), CADO_BUILD / "cado-nfs.py", CADO_LA_BUILD / "linalg" / "bwc" / "bwc.pl"]:
+for p in [
+    SIEVER / "gps1",
+    SIEVER / "glas-gpu",
+    SIEVER / "glas-gpu-opt",
+    SIEVER / "gpu-ropt",
+    SIEVER / "eprime",
+    *(SIEVER / "scripts").glob("*"),
+    CADO_BUILD / "cado-nfs.py",
+    CADO_LA_BUILD / "linalg" / "bwc" / "bwc.pl",
+]:
     if p.exists():
         p.chmod(p.stat().st_mode | 0o755)
 
@@ -31,6 +40,10 @@ os.environ["LD_LIBRARY_PATH"] = (
     f"{CADO_BUILD}/utils:{CADO_BUILD}/polyselect:/usr/local/cuda/lib64:"
     f"{os.environ.get('LD_LIBRARY_PATH', '')}"
 )
+os.environ["GPS1_BIN"] = str(SIEVER / "gps1")
+os.environ["GLAS_BIN"] = str(SIEVER / "glas-gpu-opt")
+os.environ["GLAS_SKIP_BOUND"] = "2"
+os.environ["GLAS_GPU_STATS"] = "1"
 os.environ["OMPI_ALLOW_RUN_AS_ROOT"] = "1"
 os.environ["OMPI_ALLOW_RUN_AS_ROOT_CONFIRM"] = "1"
 os.environ["OMPI_MCA_plm_rsh_agent"] = "false"
@@ -87,6 +100,14 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
         N,
         f"tasks.workdir={workdir}",
         f"tasks.execpath={CADO_BUILD}",
+        "tasks.I=12",
+        f"tasks.polyselect.polyselect.execpath={SIEVER}/scripts",
+        "tasks.polyselect.polyselect.execbin=polyselect-gps1",
+        f"tasks.polyselect.polyselect_ropt.execpath={SIEVER}",
+        "tasks.polyselect.polyselect_ropt.execbin=gpu-ropt",
+        f"tasks.sieve.las.execpath={SIEVER}/scripts",
+        "tasks.sieve.las.execbin=las-glas",
+        "tasks.sieve.adjust_strategy=0",
         f"tasks.linalg.bwc.execpath={execpath}",
         f"tasks.linalg.bwc.execbin={execbin}",
         "slaves.hostnames=localhost",
