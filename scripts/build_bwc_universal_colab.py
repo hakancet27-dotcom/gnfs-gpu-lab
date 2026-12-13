@@ -47,54 +47,62 @@ def run_cap(cmd, env=None, cwd=None):
     r = subprocess.run(cmd, cwd=cwd, env=merged, text=True, capture_output=True)
     return r, round(time.perf_counter() - t0, 2)
 
-# 1. Install OpenMPI + build deps
-sh("apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "
-   "build-essential cmake git python3 libgmp-dev libhwloc-dev libecm-dev libmpfr-dev perl bc openmpi-bin libopenmpi-dev")
-
-# 2. Ensure CADO_DIR + CADO_BUILD exist
-if not (CADO_DIR / ".git").exists():
-    UNI_ROOT.mkdir(parents=True, exist_ok=True)
-    if MAIN_CACHE.exists():
-        print(f"Extracting {MAIN_CACHE} ...", flush=True)
-        with tarfile.open(MAIN_CACHE, "r:gz") as tf:
-            tf.extractall(UNI_ROOT)
-    else:
-        sh(f"git clone --quiet https://github.com/cognition-research/cado-nfs-public {CADO_DIR}")
-        sh(f"git -C {CADO_DIR} checkout -f b5ca9c4")
-
-# 3. Ensure gpu-siever/Makefile has universal fatbinary gencodes + x86-64-v3 (idempotent)
-mk_path = SIEVER / "Makefile"
-mk_txt = mk_path.read_text(encoding="utf-8")
-if "compute_120,code=sm_120" not in mk_txt:
-    mk_txt = mk_txt.replace("-march=native", "-march=x86-64-v3")
-    arch_pat = re.compile(r"-arch=sm_\$\(CUDA_ARCH\)|-arch=\$\(CUDA_ARCH_FLAG\)|-gencode[^\s]*\$\(CUDA_ARCH\)[^\s]*")
-    assert arch_pat.search(mk_txt), f"Could not find CUDA_ARCH arch flag in {mk_path}"
-    mk_txt = arch_pat.sub(f"-t 4 {FAT_GENCODE}", mk_txt)
-    mk_path.write_text(mk_txt, encoding="utf-8")
-    print("Patched gpu-siever/Makefile with universal fatbinary gencodes", flush=True)
-
-# 4. Ensure local.sh sets ENABLE_SHARED=1 + x86-64-v3
-local_sh = CADO_DIR / "local.sh"
-local_sh.write_text(
-    'ENABLE_SHARED=1\n'
-    'CFLAGS="-O3 -march=x86-64-v3"\n'
-    'CXXFLAGS="-O3 -std=c++20 -march=x86-64-v3"\n',
-    encoding="utf-8",
+already_built = (
+    (CADO_LA_BUILD / "linalg" / "bwc" / "gkrylov").exists()
+    and (CADO_LA_BUILD / "linalg" / "bwc" / "libbwclingenft_cuda.so").exists()
 )
 
-# 5. Build MPI bwc_full_gf2 tree (universal-la)
-if not (CADO_LA_BUILD / "Makefile").exists():
-    sh(f"ENABLE_SHARED=1 NO_PYTHON_CHECK=1 MPI=1 force_build_tree={CADO_LA_BUILD} make -C {CADO_DIR} -j {JOBS} cmake")
-sh(f"make -C {CADO_LA_BUILD} -j {JOBS} bwc_full_gf2")
+if already_built:
+    print("Reusing existing universal-la build...", flush=True)
+else:
+    # 1. Install OpenMPI + build deps
+    sh("apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "
+       "build-essential cmake git python3 libgmp-dev libhwloc-dev libecm-dev libmpfr-dev perl bc openmpi-bin libopenmpi-dev")
 
-for req_bin in ("gkrylov", "gmksol", "glingen", "bwc.pl", "prep", "dispatch", "gather", "secure", "cleanup"):
-    p = CADO_LA_BUILD / "linalg" / "bwc" / req_bin
-    assert p.exists(), f"Missing MPI bwc binary: {p}"
+    # 2. Ensure CADO_DIR + CADO_BUILD exist
+    if not (CADO_DIR / ".git").exists():
+        UNI_ROOT.mkdir(parents=True, exist_ok=True)
+        if MAIN_CACHE.exists():
+            print(f"Extracting {MAIN_CACHE} ...", flush=True)
+            with tarfile.open(MAIN_CACHE, "r:gz") as tf:
+                tf.extractall(UNI_ROOT)
+        else:
+            sh(f"git clone --quiet https://github.com/cognition-research/cado-nfs-public {CADO_DIR}")
+            sh(f"git -C {CADO_DIR} checkout -f b5ca9c4")
 
-# 6. Build Universal Fatbinary CUDA bwc plugins against universal-la and install them
-sh("make clean", cwd=SIEVER, check=False)
-sh(f"make -j {JOBS} matmul-cuda libbwclingenft_cuda.so CADO_SRC={CADO_DIR} CADO_BUILD={CADO_LA_BUILD}", cwd=SIEVER)
-sh(f"make install-matmul install-lingenft CADO_SRC={CADO_DIR} CADO_BUILD={CADO_LA_BUILD}", cwd=SIEVER)
+    # 3. Ensure gpu-siever/Makefile has universal fatbinary gencodes + x86-64-v3 (idempotent)
+    mk_path = SIEVER / "Makefile"
+    mk_txt = mk_path.read_text(encoding="utf-8")
+    if "compute_120,code=sm_120" not in mk_txt:
+        mk_txt = mk_txt.replace("-march=native", "-march=x86-64-v3")
+        arch_pat = re.compile(r"-arch=sm_\$\(CUDA_ARCH\)|-arch=\$\(CUDA_ARCH_FLAG\)|-gencode[^\s]*\$\(CUDA_ARCH\)[^\s]*")
+        assert arch_pat.search(mk_txt), f"Could not find CUDA_ARCH arch flag in {mk_path}"
+        mk_txt = arch_pat.sub(f"-t 4 {FAT_GENCODE}", mk_txt)
+        mk_path.write_text(mk_txt, encoding="utf-8")
+        print("Patched gpu-siever/Makefile with universal fatbinary gencodes", flush=True)
+
+    # 4. Ensure local.sh sets ENABLE_SHARED=1 + x86-64-v3
+    local_sh = CADO_DIR / "local.sh"
+    local_sh.write_text(
+        'ENABLE_SHARED=1\n'
+        'CFLAGS="-O3 -march=x86-64-v3"\n'
+        'CXXFLAGS="-O3 -std=c++20 -march=x86-64-v3"\n',
+        encoding="utf-8",
+    )
+
+    # 5. Build MPI bwc_full_gf2 tree (universal-la)
+    if not (CADO_LA_BUILD / "Makefile").exists():
+        sh(f"ENABLE_SHARED=1 NO_PYTHON_CHECK=1 MPI=1 force_build_tree={CADO_LA_BUILD} make -C {CADO_DIR} -j {JOBS} cmake")
+    sh(f"make -C {CADO_LA_BUILD} -j {JOBS} bwc_full_gf2")
+
+    for req_bin in ("gkrylov", "gmksol", "glingen", "bwc.pl", "prep", "dispatch", "gather", "secure", "cleanup"):
+        p = CADO_LA_BUILD / "linalg" / "bwc" / req_bin
+        assert p.exists(), f"Missing MPI bwc binary: {p}"
+
+    # 6. Build Universal Fatbinary CUDA bwc plugins against universal-la and install them
+    sh("make clean", cwd=SIEVER, check=False)
+    sh(f"make -j {JOBS} matmul-cuda libbwclingenft_cuda.so CADO_SRC={CADO_DIR} CADO_BUILD={CADO_LA_BUILD}", cwd=SIEVER)
+    sh(f"make install-matmul install-lingenft CADO_SRC={CADO_DIR} CADO_BUILD={CADO_LA_BUILD}", cwd=SIEVER)
 
 bwc_gpu_sh = SIEVER / "scripts" / "bwc-gpu"
 bwc_gpu_sh.chmod(bwc_gpu_sh.stat().st_mode | 0o755)
@@ -162,7 +170,6 @@ smoke_env = {
     "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": "1",
     "BWC_LA_BUILD": str(CADO_LA_BUILD),
     "BWC_MPI": "1x1",
-    "BWC_EXTRA": "lingen_thr=2x2",
 }
 rc_sm, dt_sm = run_cap(
     [
