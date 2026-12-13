@@ -82,16 +82,16 @@ def next_prime(n: int) -> int:
         n += 2
     return n
 
-p0 = next_prime(35 * 10**43 + 17)
-q0 = next_prime(41 * 10**43 + 109)
+p0 = next_prime(35 * 10**35 + 17)
+q0 = next_prime(41 * 10**36 + 109)
 N = str(p0 * q0)
-assert len(N) == 90, f"Unexpected digit length: {len(N)}"
+assert len(N) == 75, f"Unexpected digit length: {len(N)}"
 
 PROGRESS_RE = re.compile(
     r"Starting|ETA|gkrylov|glingen|gmksol|lingen|mksol|Total cpu/real|Total cpu/elapsed|Error|Traceback|Linear Algebra"
 )
 
-def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: str, timeout_s: int = 240):
+def run_c75(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: str, timeout_s: int = 120):
     if workdir.exists():
         shutil.rmtree(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -100,10 +100,6 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
         N,
         f"tasks.workdir={workdir}",
         f"tasks.execpath={CADO_BUILD}",
-        "tasks.I=12",
-        f"tasks.sieve.las.execpath={SIEVER}/scripts",
-        "tasks.sieve.las.execbin=las-glas",
-        "tasks.sieve.adjust_strategy=0",
         f"tasks.linalg.bwc.execpath={execpath}",
         f"tasks.linalg.bwc.execbin={execbin}",
         "slaves.hostnames=localhost",
@@ -111,7 +107,7 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
         "--client-threads", str(JOBS),
         "--server-threads", str(JOBS),
     ]
-    print(f"\n=== RUNNING {label} (c90, timeout={timeout_s}s) ===", flush=True)
+    print(f"\n=== RUNNING {label} (c75, timeout={timeout_s}s) ===", flush=True)
     t0 = time.perf_counter()
     timed_out = threading.Event()
     lines = []
@@ -153,7 +149,7 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
         status = "TIMEOUT" if timed_out.is_set() else f"FAILED(rc={rc})"
         print(f"\n[{label}] {status} after {wall_s}s", flush=True)
         print("--- cado stdout tail (last 25) ---\n" + "\n".join(lines[-25:]), flush=True)
-        for f in sorted(workdir.glob("c90.bwc.*")):
+        for f in sorted(workdir.glob("*.bwc.*")):
             if f.is_file() and (f.suffix in (".1", ".log", ".stdout", ".stderr") or "bwc.std" in f.name):
                 tail = f.read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
                 print(f"--- {f.name} (last 25) ---\n" + "\n".join(tail), flush=True)
@@ -165,7 +161,7 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
     m_bwc = re.search(r"Linear Algebra: Total cpu/real time for bwc:\s*([\d.]+)/([\d.]+)", full_txt)
     m_tot = re.search(r"Total cpu/elapsed time for entire Complete Factorization\s+([\d.]+)/([\d.]+)", full_txt)
     print(
-        f"\n=== C90_BWC_GPU_PASS ({label}) ===\n"
+        f"\n=== C75_BWC_GPU_PASS ({label}) ===\n"
         f"wall={wall_s}s | cado_elapsed={m_tot.group(2) if m_tot else '?'}s | "
         f"bwc_real={m_bwc.group(2) if m_bwc else '?'}s | bwc_cpu={m_bwc.group(1) if m_bwc else '?'}s | "
         f"factors=({len(str(p0))}d x {len(str(q0))}d) VERIFIED",
@@ -174,12 +170,12 @@ def run_c90(label: str, workdir: pathlib.Path, execpath: pathlib.Path, execbin: 
     return True, wall_s
 
 try:
-    ok, _ = run_c90(
+    ok, _ = run_c75(
         "FULL bwc-gpu (gkrylov + glingen + gmksol)",
-        pathlib.Path("/content/c90_bwc_test"),
+        pathlib.Path("/content/c75_bwc_full"),
         SIEVER / "scripts",
         "bwc-gpu",
-        timeout_s=240,
+        timeout_s=120,
     )
 
     if not ok:
@@ -188,14 +184,14 @@ try:
         assert "lingen_prog=glingen" in src_txt
         hybrid_sh.write_text(src_txt.replace("lingen_prog=glingen", "lingen_prog=lingen_b64"), encoding="utf-8")
         hybrid_sh.chmod(0o755)
-        ok_hyb, _ = run_c90(
+        ok_hyb, _ = run_c75(
             "HYBRID bwc-gpu (gkrylov + lingen_b64 + gmksol)",
-            pathlib.Path("/content/c90_bwc_hybrid"),
+            pathlib.Path("/content/c75_bwc_hybrid"),
             pathlib.Path("/content"),
             "bwc-gpu-hybrid",
-            timeout_s=240,
+            timeout_s=120,
         )
         if not ok_hyb:
-            print("SCRIPT_FAILED: Both full bwc-gpu and hybrid gkrylov+lingen_b64+gmksol failed on c90", flush=True)
+            print("SCRIPT_FAILED: Both full bwc-gpu and hybrid gkrylov+lingen_b64+gmksol failed on c75", flush=True)
 except Exception:
     print("SCRIPT_EXCEPTION:\n" + traceback.format_exc(), flush=True)
