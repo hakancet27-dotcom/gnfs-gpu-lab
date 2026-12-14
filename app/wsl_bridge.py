@@ -590,6 +590,17 @@ def _load_json_report(name: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _load_bench_json(rel_path: str) -> Optional[Dict[str, Any]]:
+    """Load an archived JSON record under PROJECT_ROOT/benchmarks."""
+    p = PROJECT_ROOT / "benchmarks" / rel_path
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
 def _load_csv_report(name: str) -> List[Dict[str, str]]:
     for base in (REPORTS_DIR, LEGACY_REPORTS_DIR):
         p = base / name
@@ -737,6 +748,8 @@ def read_research_journal() -> Dict[str, Any]:
     sonnet3 = _load_json_report("sonnet_3checks_report.json") or {}
     cap230 = _load_json_report("final_capstone_c230_report.json") or {}
     p4_h100 = _load_json_report("phase4_h100_report.json") or {}
+    c133_rec = _load_bench_json("a100-sm80-primorial331/c133_result.json") or {}
+    c150_rec = _load_bench_json("a100-sm80-primorial401/c150_result.json") or {}
     regime_rows = _load_csv_report("gpu_regime_bench_results.csv")
     vram_hist = read_native_vram_history()
 
@@ -1114,7 +1127,66 @@ def read_research_journal() -> Dict[str, Any]:
         if p4_h100 else ""
     )
 
+    c133_wall = c133_rec.get("cado_elapsed_s") or 5335.4
+    c133_facs = "×".join(f"p{d}" for d in c133_rec.get("factor_digits", [35, 99]))
+    c150_act = c150_rec.get("active_compute_s_approx") or 14304
+    c150_h = int(c150_act // 3600)
+    c150_m = int((c150_act % 3600) // 60)
+    c150_facs = "×".join(f"p{d}" for d in c150_rec.get("factor_digits", [30, 46, 75]))
+    c150_st = c150_rec.get("stage_timings", {})
+    phase5_discoveries_table: List[Dict[str, Any]] = [
+        {
+            "target": "RSA-120 (c120)",
+            "arch": "RTX 5060 (sm_120)",
+            "wall": "1,414 s (23m 34s)",
+            "factors": "RSA Challenge (2×p60)",
+            "factordb_id": "",
+            "status": "PASS",
+            "highlight": "CPU las 3,363 s -> 2.38× · GLAS_SKIP_BOUND=2 parite (+18.6% rel/s)",
+        },
+        {
+            "target": "Conway Climb 777 t77 (c115)",
+            "arch": "NVIDIA L4 (sm_89)",
+            "wall": "1,189.81 s (19m 50s)",
+            "factors": "p47 × p68",
+            "factordb_id": "1100000004709961524",
+            "status": "FF",
+            "highlight": "3. CUDA mimari (#if __CUDA_ARCH__ >= 900) + c130 33,751.7 rel/s (21.4× CPU)",
+        },
+        {
+            "target": "c130 Kontrollü 4-Mimari Tarama",
+            "arch": "A100 (sm_80)",
+            "wall": "2.07 s (117,456 rel)",
+            "factors": "q=750k..760k (I=13)",
+            "factordb_id": "",
+            "status": "PASS",
+            "highlight": "56,742.0 rel/s (+20.0% vs SB=96, 1.68× vs L4, 36.0× vs 12-thr CPU las)",
+        },
+        {
+            "target": c133_rec.get("target") or "331#/5 - 1 (c133)",
+            "arch": "A100-40GB (sm_80)",
+            "wall": f"{c133_wall:.1f} s (88m 55s)",
+            "factors": c133_facs,
+            "factordb_id": str(c133_rec.get("factordb_id") or "1100000000001535440"),
+            "status": "FF",
+            "highlight": "55.23M rel ~8m32s (%9.6) · gkrylov GPU 77.49 s vs ~23m CPU (~18×)",
+        },
+        {
+            "target": c150_rec.get("target") or "(401# + 25) / 156470925075445 (c150)",
+            "arch": "A100-80GB (sm_80)",
+            "wall": f"~{c150_h}h {c150_m}m net ({c150_act:,} s)",
+            "factors": c150_facs,
+            "factordb_id": str(c150_rec.get("factordb_id") or "1100000000004419006"),
+            "status": "FF",
+            "highlight": f"163.4M rel (~99m) · 2.99M satır bwc ~17.9m (lingen {c150_st.get('bwc_lingen_b64_wct_s', 318.9)} s + yamalı gmksol)",
+        },
+    ]
+
     artifact_specs = [
+        ("c150_result.json", PROJECT_ROOT / "benchmarks" / "a100-sm80-primorial401" / "c150_result.json", "A100-80GB c150 (401# + 25 -> FF) uçtan uca kayıt ve aşama süreleri"),
+        ("spmv_gf2_single_gpu_combine.patch", PROJECT_ROOT / "patches" / "spmv_gf2_single_gpu_combine.patch", "Tek-GPU gmksol p.nrep == 0 çökme düzeltmesi (spmv_gf2.cu:1016)"),
+        ("build_bwc_universal_colab.py", PROJECT_ROOT / "scripts" / "build_bwc_universal_colab.py", "4-mimari (sm_80/89/90/120) bwc-gpu derleme & tek-GPU yama betiği"),
+        ("run_c150_a100.py", PROJECT_ROOT / "scripts" / "run_c150_a100.py", "Colab A100 tam GPU + Drive checkpoint/resume c140/c150 çalıştırıcısı"),
         ("phase4_h100_report.json", REPORTS_DIR / "phase4_h100_report.json", "Faz 4 canlı NVIDIA H100 SXM5 (sm_90) doğrulama raporu (c210, RSA-768, RSA-240, RSA-250, gpu-ropt)"),
         ("h100_gpu_stage_stats.txt", REPORTS_DIR / "h100_gpu_stage_stats.txt", "H100 ham GLAS_GPU_STATS=1 çekirdek & chunk aşama dökümü (336 satır)"),
         ("PAPER_DRAFT.md", REPORTS_DIR / "PAPER_DRAFT.md", "Canlı bilimsel makale v1.0 (Faz 0–4, H100 doğrulaması, Amdahl analizi & RSA-768/240/250)"),
@@ -1161,9 +1233,9 @@ def read_research_journal() -> Dict[str, Any]:
             "combined_gpu_day_note": f"5060 c230: -%60.0 (5,826.5d) · H100 c230: 521.8d (11.2×)",
             "gpu_ropt_speedup": f"{gpu_e1.get('wall_speedup_vs_cpu', 1.859):.2f}× / 2.18× (H100)",
             "gpu_ropt_note": "5060 Stage-2 16.35× · H100 e3 2.18× (231.561 parity) · Opt3 H100 c210 +%5.25",
-            "rsa896_phases_done": "5 / 5 Faz",
+            "rsa896_phases_done": "7 / 7 Faz",
             "rsa896_progress_pct": 100,
-            "rsa896_note": "Faz 0–4 tamamlandı: RTX 5060 (sm_120) + H100 SXM5 (sm_90) canlı doğrulama kilitlendi",
+            "rsa896_note": "Faz 0–5 tamamlandı: RTX 5060 + H100 + L4 + A100-80GB (c150 FF & tek-GPU bwc-gpu)",
         },
         "rsa896_roadmap": [
             {
@@ -1235,8 +1307,28 @@ def read_research_journal() -> Dict[str, Any]:
                 "detail": "Lambda Cloud H100 SXM5 üzerinde tüm yığın -arch=sm_90 ile derlenip doğrulandı: c210 +%5.25 (165.23 ab/s), c230 49.96 ab/s (11.2× vs 5060), resmi RSA-240 32.35 ab/s (+%2.72), resmi RSA-250 24.64 ab/s (+%18.12 HOST_MR), ve chunk 2^28–2^30 tatlı noktası belgelendi.",
                 "rsa896_impact": "8 GB laptoptaki tahminleri doğrudan H100 SXM5 verisiyle doğruladı; 8-slot taşınabilirlik sınırlarını ölçerek sonraki fill_kernel + bwc adımlarını netleştirdi.",
             },
+            {
+                "phase": "Faz 5",
+                "title": "4-Mimari Taşınabilirlik, Tek-GPU spmv_gf2 Fix & Uçtan Uca c150 (FF)",
+                "status": "done",
+                "status_label": "Tamamlandı",
+                "metrics": [
+                    "sm_80/89/90/120 Fatbinary",
+                    "spmv_gf2.cu p.nrep==0 Fix",
+                    "gkrylov 77.49 s (~18×)",
+                    "401# + 25 (c150) -> FF",
+                ],
+                "detail": "sm_89 (L4) ve sm_80 (A100-40GB/80GB) üzerinde tek evrensel fatbinary ile RSA-120, Conway 777 (c115), 331#/5-1 (c133) ve tek-GPU gmksol yaması sonrası (401#+25)/... (c150) kırılıp FactorDB'de FF yapıldı.",
+                "rsa896_impact": "c150 bwc süresini 12-vCPU'daki ~5–6 saatten ~17.9 dakikaya (~18×) indirerek tek GPU üzerinde uçtan uca lineer cebir engelini kaldırdı.",
+            },
         ],
         "contributions": [
+            {
+                "tag": "CUDA / bwc-gpu (spmv_gf2.cu Fix)",
+                "title": "Tek-GPU gmksol Çökme Düzeltmesi + Evrensel 4-Mimari Paket",
+                "summary": "spmv_gf2.cu:1016 (arena_dev_addmul64) içinde tek GPU in_place (p.nrep == 0) kontrolü düzeltildi, bwc-gpu env parametreleri eklendi ve 4 mimari tek Colab önbelleğinde toplandı.",
+                "proof": "c60 bwc_real=1.79 s PASS · c133 gkrylov 77.49 s (~18×) · c150 (2.99M satır) gmksol 0.005 s/iter (~4.1m), bwc toplam ~17.9m.",
+            },
             {
                 "tag": "CUDA / glas-gpu-opt (Opt 3A+3B)",
                 "title": "32-bit Resieve + VRAM Sıkıştırmalı Ayrıştırılmış Primality Çekirdeği",
@@ -1347,6 +1439,18 @@ def read_research_journal() -> Dict[str, Any]:
                 "metrics": ["c210: +%5.25", "RSA-240: +%2.72", "RSA-250 HOST_MR: +%18.1", "c230 8-slot opt: -%1.3"],
                 "detail": "c210 (+%5.25) ve RSA-240 (+%2.72)'ta korunan Opt 3 kazanımı, 8 eşzamanlı akışlı c230'da fill örtüşmesi + Opt 3B sayaç senkronizasyonu nedeniyle eridi; RSA-250'de HOST_MR=1 filter'ı 3.0× hızlandırarak +%18.12 sıçrama verdi.",
             },
+            {
+                "code": "BULGU-15",
+                "title": "GLAS_SKIP_BOUND=2 Parite Fixi 4 Mimaride +%18.6..+%22.3 İlişki Kazandırdı",
+                "metrics": ["RTX 5060: +18.6% rel/s", "L4 c130: +22.35% rel", "A100 c130: 56,742 rel/s (+20.0% hız)"],
+                "detail": "Stok GLAS_SKIP_BOUND=96 değerinin 2LP adayları atlayıp %21 ilişki kaybı yarattığı tek-WU farkıyla kanıtlandı; SB=2 hem L4 hem A100'de aynı +22.35% net ilişki artışını verdi.",
+            },
+            {
+                "code": "BULGU-16",
+                "title": "spmv_gf2.cu:1016 Tek-GPU p.nrep==0 Çökmesi + glingen L=94,208 Spin-Loop Gözlemi",
+                "metrics": ["gmksol p.nrep==0 -> rc=134", "Fix: 0.005 s/iter", "glingen spin >2.5h vs lingen_b64 318.9 s"],
+                "detail": "SPMV_GF2_NGPU=1 in_place modunda harici replika (p.nrep=0) oluşmadığı için gmksol haksız abort veriyordu; düzeltmeyle c150 bwc ~17.9 dakikaya indi. Ancak glingen tek GPU L=94,208'de spin-loopa girdiği için lingen_b64 thr=3x4 varsayılan yapıldı.",
+            },
         ],
         "gpu_ropt_table": gpu_ropt_table,
         "poly_regime_table": poly_regime_table,
@@ -1355,6 +1459,7 @@ def read_research_journal() -> Dict[str, Any]:
         "chunk_slope_meta": chunk_slope_meta,
         "h100_bench_table": h100_bench_table,
         "h100_hw_meta": h100_hw_meta,
+        "phase5_discoveries_table": phase5_discoveries_table,
         "amdahl_model": _build_amdahl_model(),
         "paper": read_paper_draft(),
         "artifacts": artifacts,

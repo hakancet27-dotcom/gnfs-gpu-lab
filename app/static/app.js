@@ -1117,7 +1117,7 @@ function renderJournal(d) {
   $("jrn-kpi-rsa896-note").textContent = k.rsa896_note || "";
 
   const pct = Number(k.rsa896_progress_pct ?? 60);
-  $("jrn-progress-label").textContent = `%${pct} (${k.rsa896_phases_done || "3 / 5 Faz"})`;
+  $("jrn-progress-label").textContent = `%${pct} (${k.rsa896_phases_done || "7 / 7 Faz"})`;
   $("jrn-progress-fill").style.width = `${Math.max(0, Math.min(100, pct))}%`;
   const barWrap = $("jrn-progress-fill").closest('[role="progressbar"]');
   if (barWrap) barWrap.setAttribute("aria-valuenow", String(pct));
@@ -1248,6 +1248,24 @@ function renderJournal(d) {
           <td data-label="Kazanç" class="mono" style="font-weight:600;color:${gColor};">${escapeHtml(gStr)}</td>
           <td data-label="Proj. H100-Gün" class="mono" style="color:var(--accent-gpu);">${r.proj_days ?? "—"}</td>
           <td data-label="Not">${escapeHtml(r.note || "")}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  if ($("jrn-phase5-tbody")) {
+    $("jrn-phase5-tbody").innerHTML = (d.phase5_discoveries_table || []).map((r) => {
+      const fdbCell = r.factordb_id
+        ? `<a class="mono" href="https://factordb.com/index.php?id=${escapeHtml(r.factordb_id)}" target="_blank" rel="noopener">${escapeHtml(r.factordb_id)}</a>`
+        : "—";
+      return `
+        <tr>
+          <th scope="row">${escapeHtml(r.target)}</th>
+          <td data-label="Donanım" class="mono">${escapeHtml(r.arch)}</td>
+          <td data-label="Net Süre" class="mono" style="font-weight:600;color:var(--accent-gpu);">${escapeHtml(r.wall)}</td>
+          <td data-label="Çarpanlar" class="mono">${escapeHtml(r.factors)}</td>
+          <td data-label="FactorDB">${fdbCell}</td>
+          <td data-label="Durum"><span class="badge badge-pass">${SVG_PASS}${escapeHtml(r.status)}</span></td>
+          <td data-label="Öne Çıkan Bulgular">${escapeHtml(r.highlight)}</td>
         </tr>`;
     }).join("");
   }

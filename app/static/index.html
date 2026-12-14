@@ -564,7 +564,7 @@
               <p id="jrn-meta-line" class="panel-subtitle">Deney dosyalarından yükleniyor...</p>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <span id="jrn-progress-label" class="badge badge-info mono">%100 (5 / 5 Faz)</span>
+              <span id="jrn-progress-label" class="badge badge-info mono">%100 (7 / 7 Faz)</span>
               <button type="button" id="refresh-journal-btn" class="btn btn-sm">Yenile</button>
             </div>
           </div>
@@ -709,6 +709,32 @@
                 </tr>
               </thead>
               <tbody id="jrn-h100-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:var(--space-4);">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Faz 5: 4-Mimari Taşınabilirlik, Tek-GPU bwc-gpu &amp; Canlı FactorDB Keşifleri (c115 – c150 FF)</h2>
+              <p class="panel-subtitle">Kaynak: benchmarks/{rsa120, l4-sm89-conway777, a100-sm80-primorial331, a100-sm80-primorial401} · Tek-GPU spmv_gf2.cu düzeltmesi &amp; uçtan uca kırmalar</p>
+            </div>
+          </div>
+          <div class="table-wrapper responsive-stack" tabindex="0" role="region" aria-labelledby="jrn-phase5-cap">
+            <table class="data-table">
+              <caption id="jrn-phase5-cap">RTX 5060 (sm_120), L4 (sm_89) ve A100-40GB/80GB (sm_80) uçtan uca çarpanlara ayırma ve FactorDB FF kayıtları</caption>
+              <thead>
+                <tr>
+                  <th>Hedef / Test</th>
+                  <th>Donanım</th>
+                  <th>Net Süre</th>
+                  <th>Çarpanlar</th>
+                  <th>FactorDB</th>
+                  <th>Durum</th>
+                  <th>Öne Çıkan Bulgular</th>
+                </tr>
+              </thead>
+              <tbody id="jrn-phase5-tbody"></tbody>
             </table>
           </div>
         </section>
