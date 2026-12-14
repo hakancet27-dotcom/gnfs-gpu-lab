@@ -1,0 +1,63 @@
+{
+  "target": "(401# + 25) / 156470925075445 (c150)",
+  "parent_expression": "401# + 25",
+  "factordb_id": "1100000000004419006",
+  "parent_factordb_id": "1000000000011262049",
+  "parent_known_small_factors": [
+    "5",
+    "6733",
+    "4647881333"
+  ],
+  "N": "260664638168399088763641567480667035335823370915700092417344422308425477151877942156671521804389262294588600364285033787520931790019521420372989241167",
+  "digits": 150,
+  "hardware": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "arch": "sm_80",
+    "vram_mib": 81920,
+    "cpu_threads": 12,
+    "ram_gib": 167
+  },
+  "pipeline": "gps1 + gpu-ropt + las-glas (glas-gpu-opt, GLAS_SKIP_BOUND=2, I=14, qrange=60000) + bwc-gpu (gkrylov CUDA + lingen_b64 thr=3x4 + patched single-GPU gmksol CUDA)",
+  "active_compute_s_approx": 14304,
+  "resumed_tail_wall_s": 1051.7,
+  "stage_timings": {
+    "polyselect1_s_approx": 4020,
+    "polyselect_ropt_s_approx": 1252,
+    "polyselect_ropt_murphy_e": 6.501e-07,
+    "makefb_s": 5.91,
+    "freerel_s": 252.79,
+    "free_relations": 876388,
+    "sieve_s_approx": 5940,
+    "relations_collected": 163402213,
+    "filtering_dup1_s": 285.48,
+    "filtering_dup2_s": 688.39,
+    "filtering_purge_s": 157.81,
+    "filtering_merge_s": 89.40,
+    "matrix_rows": 2990722,
+    "matrix_entries": 419522285,
+    "bwc_gkrylov_s_approx": 510,
+    "bwc_lingen_b64_wct_s": 318.9,
+    "bwc_gmksol_s_approx": 246,
+    "characters_s": 40.77,
+    "sqrt_s": 429.22
+  },
+  "single_gpu_patches": [
+    "patches/spmv_gf2_single_gpu_combine.patch",
+    "scripts/build_bwc_universal_colab.py",
+    "scripts/run_c150_a100.py"
+  ],
+  "note": "Initial run stalled at glingen (GPU Cantor lingen) in a 1-thread spin loop after reading 94206 coefficients; resumed from saved gkrylov checkpoint (A0-64.0-94208) with lingen_b64 (thr=3x4) followed by patched single-GPU gmksol (0.005 s/iter) and sqrt.",
+  "factors": [
+    "491854830792359387816545165799",
+    "1073664447098973545697375422320238066984328739",
+    "493601652716734185930675300303897198216121550205597629864262104906617630547"
+  ],
+  "factor_digits": [
+    30,
+    46,
+    75
+  ],
+  "product_match": true,
+  "parent_401_primorial_match": true,
+  "all_prime": true
+}
