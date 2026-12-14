@@ -1,0 +1,24 @@
+# Fix single-GPU arena_dev_addmul64 abort in gmksol (SPMV_GF2_NGPU=1, mpi=1x1)
+#
+# Root cause:
+# On 1 GPU, spmv_gf2_gather sets in_place = true, so replicas_publish()
+# populates 0 external device replicas (p.nrep = 0, p.rep_wgen = 0) while the
+# live vector remains in-place on device 0 (dst->dev). When gmksol calls
+# arena_dev_addmul64, checking `if (!p.nrep || p.rep_wgen != p.wgen)` aborts with:
+#   "spmv_gf2: the combine finds no current source replicas (0 replicas, written at generation 0 of 3)"
+# All downstream helpers in arena_dev_addmul64 (stale_check, copies_of,
+# copies_wait, terms, copies_written) already operate cleanly on copies[0]
+# when p.nrep == 0. Changing `!p.nrep ||` to `p.nrep &&` preserves staleness
+# checks for multi-GPU replicas (p.nrep > 0) while allowing single-GPU
+# in-place mirror combine when p.nrep == 0.
+--- a/gpu-siever/src/spmv_gf2.cu
++++ b/gpu-siever/src/spmv_gf2.cu
+@@ -1013,7 +1013,7 @@
+     for (unsigned int j = 0; j < nsrc; j++)
+         arena_make_dev(src[j], 0);
+     bwc_dev_pieces const & p = cd->pieces;
+-    if (!p.nrep || p.rep_wgen != p.wgen) {
++    if (p.nrep && p.rep_wgen != p.wgen) {
+         fprintf(stderr, "spmv_gf2: the combine finds no current source"
+                 " replicas (%d replicas, written at generation %lu of %lu)\n",
+                 p.nrep, p.rep_wgen, p.wgen);
