@@ -36,6 +36,7 @@ os.environ["OMPI_MCA_plm_rsh_agent"] = "false"
 os.environ["BWC_LA_BUILD"] = str(CADO_LA_BUILD)
 os.environ["BWC_MPI"] = "1x1"
 os.environ["BWC_HOSTS"] = "localhost"
+os.environ["SPMV_GF2_ADDMUL64"] = "nibble"
 os.environ["PYTHONUNBUFFERED"] = "1"
 
 # Create safe GPU launcher (mm_impl=cuda + krylov_prog=gkrylov + lingen_prog=lingen_b64 + mksol_prog=mksol)
@@ -49,7 +50,7 @@ SAFE_SH.write_text(
 SAFE_SH.chmod(0o755)
 
 INTERESTING_RE = re.compile(
-    r"gkrylov|glingen|gmksol|lingen|mksol|krylov|secure|cleanup|Total|Checking|Warning|Error|Done|iteration|s/iter|sec/iter|solution|nullspace",
+    r"gkrylov|glingen|gmksol|lingen|mksol|krylov|secure|cleanup|Total|Checking|Warning|Error|Done|iteration|s/iter|sec/iter|solution|nullspace|spmv_gf2|cuda|stale|replica|abort|fail|assert",
     re.I,
 )
 
@@ -109,7 +110,7 @@ def run_bwc(launcher: pathlib.Path, matrix: pathlib.Path, wdir: pathlib.Path, cl
     wall_s = round(time.perf_counter() - t0, 2)
     if timed_out.is_set() or rc != 0:
         tag = "TIMEOUT" if timed_out.is_set() else f"FAILED(rc={rc})"
-        print(f"[{launcher.name}] {tag} after {wall_s}s\n--- last 25 lines ---\n" + "\n".join(lines[-25:]), flush=True)
+        print(f"[{launcher.name}] {tag} after {wall_s}s\n--- last 40 lines ---\n" + "\n".join(lines[-40:]), flush=True)
         return False, wall_s, lines
     return True, wall_s, lines
 
@@ -125,9 +126,11 @@ try:
         interval="100",
         timeout_s=90,
     )
-    assert ok60, f"c60 safe bwc-gpu failed after {w60}s"
-    sols60 = list(pathlib.Path("/content/bwc_direct_c60").glob("W*"))
-    print(f"[C60 BWC-GPU SAFE] PASS | wall={w60}s | solutions={len(sols60)}", flush=True)
+    if ok60:
+        sols60 = list(pathlib.Path("/content/bwc_direct_c60").glob("W*"))
+        print(f"[C60 BWC-GPU SAFE] PASS | wall={w60}s | solutions={len(sols60)}", flush=True)
+    else:
+        print(f"[C60 BWC-GPU SAFE] FAILED after {w60}s — continuing to Step B (c133)!", flush=True)
 
     # Step B: Direct A/B on our exact c133 matrix (CPU baseline = 2,786.75 s / 46m 27s)
     c133_mat = pathlib.Path("/content/c133_run/c135.sparse.bin")
@@ -143,23 +146,27 @@ try:
             interval="1024",
             timeout_s=900,
         )
-        assert ok133, f"c133 bwc-gpu-safe failed after {total_bwc_s}s"
         txt133 = "\n".join(lines133)
         t_kry = re.search(r"Timings for gkrylov:\s*\(wct\)\s*([\d.]+)", txt133)
         t_lin = re.search(r"Timings for lingen_b64:\s*\(wct\)\s*([\d.]+)", txt133)
         t_mks = re.search(r"Timings for mksol:\s*\(wct\)\s*([\d.]+)", txt133)
-        cpu_base = 2786.75
-        speedup = round(cpu_base / total_bwc_s, 2)
-        sols133 = list(wdir133.glob("W*"))
         print(
-            f"\n=== C133_BWC_GPU_BENCH_PASS ===\n"
-            f"mode=SAFE GPU (mm_impl=cuda, gkrylov + lingen_b64 + mksol)\n"
-            f"stages: gkrylov={t_kry.group(1) if t_kry else '?'}s | "
+            f"[C133 STAGES] ok={ok133} | wall={total_bwc_s}s | "
+            f"gkrylov={t_kry.group(1) if t_kry else '?'}s | "
             f"lingen_b64={t_lin.group(1) if t_lin else '?'}s | "
-            f"mksol={t_mks.group(1) if t_mks else '?'}s\n"
-            f"A100_bwc_wall={total_bwc_s}s ({round(total_bwc_s/60, 2)} min) | "
-            f"12vCPU_baseline={cpu_base}s (46.45 min) | speedup={speedup}x | solutions={len(sols133)}",
+            f"mksol={t_mks.group(1) if t_mks else '?'}s",
             flush=True,
         )
+        if ok133:
+            cpu_base = 2786.75
+            speedup = round(cpu_base / total_bwc_s, 2)
+            sols133 = list(wdir133.glob("W*"))
+            print(
+                f"\n=== C133_BWC_GPU_BENCH_PASS ===\n"
+                f"mode=SAFE GPU (mm_impl=cuda, nibble, gkrylov + lingen_b64 + mksol)\n"
+                f"A100_bwc_wall={total_bwc_s}s ({round(total_bwc_s/60, 2)} min) | "
+                f"12vCPU_baseline={cpu_base}s (46.45 min) | speedup={speedup}x | solutions={len(sols133)}",
+                flush=True,
+            )
 except Exception:
     print("SCRIPT_EXCEPTION:\n" + traceback.format_exc(), flush=True)
