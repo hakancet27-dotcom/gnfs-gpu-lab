@@ -151,7 +151,9 @@ def main():
     run_slug = os.environ.get("RUN_SLUG", f"c{digits}_{factordb_id}")
     qrange = os.environ.get("QRANGE", "60000")
     skip_bound = os.environ.get("GLAS_SKIP_BOUND", "2")
-    bwc_lingen_prog = os.environ.get("BWC_LINGEN_PROG", "glingen")
+    # Default to lingen_b64 on 12-vCPU Colab: glingen spin-looped on single-GPU c150 (L=94208),
+    # while gkrylov + patched single-GPU gmksol run cleanly on GPU.
+    bwc_lingen_prog = os.environ.get("BWC_LINGEN_PROG", "lingen_b64")
     bwc_lingen_thr = os.environ.get("BWC_LINGEN_THR", "3x4")
     bwc_interval = os.environ.get("BWC_INTERVAL", "1024")
     ckpt_sec = int(os.environ.get("DRIVE_CKPT_SEC", "300"))
