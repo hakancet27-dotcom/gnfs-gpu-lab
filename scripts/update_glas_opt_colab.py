@@ -205,10 +205,12 @@ def main():
     r_ptx = run_cap(["cuobjdump", "--list-ptx", str(out_bin)])
     assert r_elf.returncode == 0 and r_ptx.returncode == 0, "cuobjdump failed"
     sms = sorted(set(re.findall(r"sm_\d+", r_elf.stdout)))
-    ptxs = sorted(set(re.findall(r"compute_\d+", r_ptx.stdout)))
+    ptxs = sorted(set(re.findall(r"(?:compute|sm)_\d+", r_ptx.stdout)))
     for req in ("sm_80", "sm_89", "sm_90", "sm_120"):
         assert req in sms, f"Missing {req} in ELF list: {sms}"
-    assert "compute_80" in ptxs, f"Missing compute_80 in PTX list: {ptxs}"
+    assert any(x in ptxs for x in ("compute_80", "sm_80")), (
+        f"Missing compute_80/sm_80 in PTX list: {ptxs}\n{r_ptx.stdout}"
+    )
 
     raw_bin = out_bin.read_bytes()
     assert b"GLAS_SIDE0_CAP_SCALE" in raw_bin and b"GLAS_GPU_CHUNK_MAX" in raw_bin, "Missing expected optimization strings in binary"
