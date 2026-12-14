@@ -149,8 +149,12 @@ def main():
     target_name = os.environ.get("TARGET_NAME", f"c{digits}")
     factordb_id = os.environ.get("FACTORDB_ID", "pending")
     run_slug = os.environ.get("RUN_SLUG", f"c{digits}_{factordb_id}")
-    qrange = os.environ.get("QRANGE", "60000")
+    qrange = os.environ.get("QRANGE", "250000" if digits >= 130 else "60000")
+    filter_nslices_log = os.environ.get("FILTER_NSLICES_LOG", "3")
     skip_bound = os.environ.get("GLAS_SKIP_BOUND", "2")
+    side0_cap_scale = os.environ.get("GLAS_SIDE0_CAP_SCALE", "0.25")
+    poly_admax = os.environ.get("POLY_ADMAX", "").strip()
+    sieve_qmin = os.environ.get("SIEVE_QMIN", "").strip()
     # Default to lingen_b64 on 12-vCPU Colab: glingen spin-looped on single-GPU c150 (L=94208),
     # while gkrylov + patched single-GPU gmksol run cleanly on GPU.
     bwc_lingen_prog = os.environ.get("BWC_LINGEN_PROG", "lingen_b64")
@@ -173,7 +177,10 @@ def main():
     os.environ["GPS1_BIN"] = str(SIEVER / "gps1")
     os.environ["GLAS_BIN"] = str(SIEVER / "glas-gpu-opt")
     os.environ["GLAS_SKIP_BOUND"] = skip_bound
+    os.environ["GLAS_SIDE0_CAP_SCALE"] = side0_cap_scale
     os.environ["GLAS_GPU_STATS"] = "1"
+    if "GLAS_FLT_HOST_MR" in os.environ:
+        os.environ["GLAS_FLT_HOST_MR"] = os.environ["GLAS_FLT_HOST_MR"]
     os.environ["OMPI_ALLOW_RUN_AS_ROOT"] = "1"
     os.environ["OMPI_ALLOW_RUN_AS_ROOT_CONFIRM"] = "1"
     os.environ["OMPI_MCA_plm_rsh_agent"] = "false"
@@ -204,7 +211,8 @@ def main():
     else:
         print(
             f"Starting {target_name} (digits={digits}, FactorDB={factordb_id}) | "
-            f"threads={jobs}, GLAS_BIN=glas-gpu-opt (SB={skip_bound}), qrange={qrange}, "
+            f"threads={jobs}, GLAS_BIN=glas-gpu-opt (SB={skip_bound}, S0_SCALE={side0_cap_scale}), "
+            f"qrange={qrange}, nslices_log={filter_nslices_log}, "
             f"bwc-gpu (lingen={bwc_lingen_prog}, lingen_thr={bwc_lingen_thr})",
             flush=True,
         )
@@ -221,6 +229,7 @@ def main():
             "tasks.sieve.las.execbin=las-glas",
             "tasks.sieve.adjust_strategy=0",
             f"tasks.sieve.qrange={qrange}",
+            f"tasks.filter.nslices_log={filter_nslices_log}",
             f"tasks.linalg.bwc.execpath={SIEVER}/scripts",
             "tasks.linalg.bwc.execbin=bwc-gpu",
             "slaves.hostnames=localhost",
@@ -228,6 +237,10 @@ def main():
             "--client-threads", str(jobs),
             "--server-threads", str(jobs),
         ]
+        if poly_admax:
+            cmd.insert(-4, f"tasks.polyselect.admax={poly_admax}")
+        if sieve_qmin:
+            cmd.insert(-4, f"tasks.sieve.qmin={sieve_qmin}")
 
     stop_ckpt = threading.Event()
 
@@ -285,8 +298,9 @@ def main():
         "N": N,
         "digits": digits,
         "pipeline": (
-            f"gps1 + gpu-ropt + las-glas (glas-gpu-opt, GLAS_SKIP_BOUND={skip_bound}, qrange={qrange}) "
-            f"+ bwc-gpu (lingen={bwc_lingen_prog})"
+            f"gps1 + gpu-ropt + las-glas (glas-gpu-opt, GLAS_SKIP_BOUND={skip_bound}, "
+            f"GLAS_SIDE0_CAP_SCALE={side0_cap_scale}, qrange={qrange}) "
+            f"+ filter(nslices_log={filter_nslices_log}) + bwc-gpu (lingen={bwc_lingen_prog})"
         ),
         "wall_s": wall_s,
         "cado_cpu_s": float(m_tot.group(1)) if m_tot else None,

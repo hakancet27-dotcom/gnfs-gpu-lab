@@ -3732,7 +3732,23 @@ void gpu_prepare(std::vector<fb_entry> const * fb, int logI, unsigned threads)
         double dens = 0.0;
         for (double d : part_dens)
             dens += d;
-        ctx.bucket_cap[side] = ((uint32_t)(SREG * dens * 1.25) & ~31u) + 512;
+        double cap_scale = 1.25;
+        /* GLAS_FILL_GATE gates side-0 hits through side-1's survivor bitmask,
+         * leaving side-0 buckets 88–96% empty on large factorizations (c210–RSA-250).
+         * Scale side-0 bucket_cap down (default 0.25x, safe floor >= 2048) to save
+         * ~37–45% VRAM per slot and unlock larger chunks / bigger N on 8–80 GB GPUs. */
+        if (side == 0 && ctx.fill_gate) {
+            double s0_scale = 0.25;
+            if (char const * e = getenv("GLAS_SIDE0_CAP_SCALE")) {
+                double v = atof(e);
+                if (v > 0.0 && v <= 1.0)
+                    s0_scale = v;
+            }
+            cap_scale *= s0_scale;
+        }
+        ctx.bucket_cap[side] = ((uint32_t)(SREG * dens * cap_scale) & ~31u) + 512;
+        if (side == 0 && ctx.fill_gate && ctx.bucket_cap[side] < 2048)
+            ctx.bucket_cap[side] = 2048;
         /* the slab layout fills whole 64-entry pieces */
         if (ctx.bucket_slab)
             ctx.bucket_cap[side] = (ctx.bucket_cap[side] + 63) & ~63u;
