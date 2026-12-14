@@ -1,6 +1,6 @@
 # Tüketici Sınıfı GPU Üzerinde Donanımdan Bağımsız GNFS Hızlandırma: Kök Eleme, Ayrıştırılmış Primality Çekirdeği, Bellek Çerçeveleme Yasası ve RSA-768 Doğrulaması
 
-> **Sürüm:** v1.0 (Faz 0–4 Tamamlandı — RTX 5060 + H100 SXM5 Doğrulamalı) · **Son Güncelleme:** 2026-12-07 · **Donanım:** NVIDIA GeForce RTX 5060 Laptop GPU (`sm_120`, 8 GB) & NVIDIA H100 80GB HBM3 SXM5 (`sm_90`, 132 SM) · **Durum:** Canlı H100 bulut doğrulaması tamamlandı
+> **Sürüm:** v2.0 (Faz 0–5 Tamamlandı — RTX 5060 + H100 + L4 + A100 c150 FF Doğrulamalı) · **Son Güncelleme:** 2026-12-14 · **Donanım:** NVIDIA RTX 5060 (`sm_120`), L4 (`sm_89`), A100-40GB/80GB (`sm_80`) & H100 SXM5 (`sm_90`) · **Durum:** 4-mimari evrensel paket + tek-GPU `bwc-gpu` & FactorDB `c150 FF` doğrulandı
 
 ## Özet (Abstract)
 
@@ -247,4 +247,18 @@ Tüm ham veriler, kaynak kodlar, Faz 4 H100 betikleri ve çalışma raporları m
 ### Sürüm Geçmişi (Canlı Güncelleme Günlüğü)
 
 - **v0.3 (2026-12-07):** Faz 0–3 tamamlandı (`RTX 5060 sm_120`); `glas-gpu-opt` Opt 3A/3B, `sm_120` sınırları, 15 `GLAS_FILL_*` taraması, `GLAS_GPU_SLOTS=1` chunk eğimi (`R^2=0.995`), `c230` RSA-768 (`-%60.0`) ve açık Amdahl duyarlılık tablosu eklendi.
-- **v1.0 (2026-12-07 — Faz 4 H100 Tamamlandı):** Lambda Cloud `NVIDIA H100 80GB HBM3 SXM5 (sm_90, 132 SM, 228 KB/SM)` üzerinde canlı doğrulama tamamlandı: `sm_90` parite (`89=89`, `sym_diff=0`), `gpu-ropt e3` `2.18×` (`231.561` `MurphyE` parity), `c210_best_3x` `+%5.25` (`165.23 ab/s`), `RSA-768` `49.96 ab/s` (`521.8 H100-gün`, `11.2×` vs RTX 5060), resmi `RSA-240` `32.35 ab/s` (`+%2.72`), resmi `RSA-250` `24.64 ab/s` (`+%18.12 HOST_MR`), `chunk 2^24..2^31` tatlı nokta (`2^28–2^30`) bulgusu ve dürüst çoklu-slot taşınabilirlik analizi eklendi.
+- **v1.0 (2026-12-07 — Faz 4 H100 Tamamlandı):** Lambda Cloud `NVIDIA H100 80GB HBM3 SXM5 (sm_90, 132 SM, 228 KB/SM)` üzerinde canlı doğrulama tamamlandı: `sm_90` parite (`89=89`, `sym_diff=0`), `gpu-ropt e3` `2.18×` (`231.561` `MurphyE` parity), `c210_best_3x` `+%5.25` (`165.23 ab/s`), `RSA-768` `49.96 ab/s` (`521.8 H100-gün`, `11.2×` vs RTX 5060), resmi `RSA-240` `32.35 ab/s` (`+%2.72`), resmi `RSA-250` `24.64 ab/s` (`+%18.12 HOST_MR`), `chunk 2^24..2^31` tatlÄ± nokta (`2^28–2^30`) bulgusu ve dürüst çoklu-slot taşınabilirlik analizi eklendi.
+
+---
+
+## 11. Faz 5: 4-Mimari Evrensel Derleme, Tek-GPU `bwc-gpu` Düzeltmesi ve Canlı FactorDB Kırılımları (`c115` – `c150 FF`)
+
+- **Evrensel Fatbinary (`sm_80 / sm_89 / sm_90 / sm_120` + `x86-64-v3`):** `sieve_core_gpu.cu` ve `sieve_core_gpu_opt.cu` içindeki cluster çağrılarını `#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900` koruması altına alarak Ada (`L4 sm_89`) ve Ampere (`A100 sm_80`) dahil tüm hedef mimarileri tek yeniden konumlandırılabilir arşivde topladık.
+- **`GLAS_SKIP_BOUND=2` Parite Kazancı:** Kontrollü `c130` (`q=750k..760k`, `I=13`) taramalarında `SB=2`, hem `L4` (`33,751.7 rel/s`, `21.43×` CPU `las`) hem `A100` (`56,742.0 rel/s`, `+20.0%` net `rel/s`, `1.68×` L4, `36.0×` 12-thr CPU `las`) üzerinde aynı `+%22.35` net ilişki artışını sağladı.
+- **Tek-GPU `spmv_gf2.cu:1016` Combine Bug Düzeltmesi:** `SPMV_GF2_NGPU=1` (`mpi=1x1`) altında `spmv_gf2_gather` fonksiyonunun `in_place=true` ile `p.nrep = 0` bırakması yüzünden `gmksol` içindeki `arena_dev_addmul64` (`if (!p.nrep || p.rep_wgen != p.wgen)`) çöküyordu (`rc=134`). `if (p.nrep && p.rep_wgen != p.wgen)` düzeltmesiyle `c60` (`bwc_real=1.79 s`), `c133` `gkrylov` (`77.49 s` vs `~23 min` CPU, `~18×`) ve `c150` `gmksol` (`0.005 s/iter`) sorunsuz çalıştı (`glingen` tek GPU `L=94,208`'de spin-loop'a girdiği için `lingen_b64 thr=3x4` varsayılan yapıldı ve `318.9 s`'de tamamlandı).
+- **Uçtan Uca Canlı FactorDB Keşifleri (`FF`):**
+  - `Conway Climb 777` term 77 (`c115`, L4 `sm_89`): `1,189.81 s` (`p47 × p68`, FactorDB `1100000004709961524 -> FF`).
+  - `331#/5 - 1` (`c133`, A100-40GB `sm_80`): `5,335.4 s` (`p35 × p99`, FactorDB `1100000000001535440 -> FF`; `55.23M` rel `~8m32s`).
+  - **`(401# + 25) / 156470925075445` (`c150`, A100-80GB `sm_80`):** **`~3 sa 58 dk`** net aktif hesaplama ile `p30 × p46 × p75` asallarına ayrıldı (FactorDB `1100000000004419006` ve ebeveyn `401# + 25` `1000000000011262049 -> FF`; `163.4M` rel `~99m`, `2.99M`-satır matris `bwc` toplam `~17.9m`).
+
+- **v2.0 (2026-12-14 — Faz 5 Tamamlandı):** `sm_89` (`L4`) + `sm_80` (`A100-40GB/80GB`) doğrulaması, tek-GPU `spmv_gf2.cu` düzeltmesi (`patches/spmv_gf2_single_gpu_combine.patch`) ve `Conway 777 (c115)` + `331#/5 - 1 (c133)` + `(401# + 25)/156470925075445 (c150)` canlı FactorDB `FF` kırılımları eklendi.

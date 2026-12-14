@@ -28,6 +28,7 @@
       <a href="#chunk-law">Chunk Law</a>
       <a href="#amdahl">Amdahl</a>
       <a href="#rsa120">RSA-120</a>
+      <a href="#l4-sm89">A100 &amp; c150</a>
       <a href="#reproduce">Reproduce</a>
       <a href="https://github.com/hakancet27-dotcom/gnfs-gpu-lab">GitHub</a>
       <a class="nav-cta" href="gnfs_gpu_cross_arch.pdf">Preprint PDF</a>
@@ -229,7 +230,7 @@
     </section>
 
     <section id="l4-sm89" class="prose-col">
-      <h2>8. Third Architecture (NVIDIA L4 <code>sm_89</code>) &amp; FactorDB Discovery</h2>
+      <h2>8. Four CUDA Architectures (L4 <code>sm_89</code>, A100 <code>sm_80</code>), Single-GPU <code>bwc-gpu</code> Fix &amp; FactorDB Discoveries (c115 &ndash; c150 FF)</h2>
       <p>
         Testing a third CUDA architecture — <strong>Ada Lovelace</strong> (<code>NVIDIA L4</code>, <code>sm_89</code>, 58 SMs, 100 KB SMEM/SM, 23,034 MiB VRAM, 12 vCPU, CUDA 13.0) via our <a href="https://colab.research.google.com/github/hakancet27-dotcom/gnfs-gpu-lab/blob/main/notebooks/c130_colab_scan.ipynb">reproducible Colab notebook</a> — required only a four-line <code>#if __CUDA_ARCH__ &gt;= 900</code> cluster guard around <code>fill_row_cluster_window</code> in <code>sieve_core_gpu.cu</code> (when <code>C == 1</code>). With zero overflows and <code>0.00%</code> GPU holes, the controlled <code>c130</code> scan reconfirmed the RSA-120 yield fix: <code>GLAS_SKIP_BOUND=2</code> produced <strong>117,456</strong> relations in <code>3.48 s</code> (<code>33,751.7 rel/s</code>, <strong>21.43&times;</strong> vs. 12-thread CPU <code>las</code>) versus <code>96,000</code> (<code>30,868.2 rel/s</code>) at stock <code>96</code> (<strong>+22.35%</strong> relations).
       </p>
@@ -243,6 +244,22 @@
         To unlock single-GPU CUDA linear algebra past <code>c133</code>, we diagnosed and fixed an upstream single-GPU combine abort in <code>spmv_gf2.cu:1016</code> (<code>p.nrep == 0</code> under <code>SPMV_GF2_NGPU=1</code> in <code>gmksol</code>, <a href="https://github.com/hakancet27-dotcom/gnfs-gpu-lab/blob/main/patches/spmv_gf2_single_gpu_combine.patch"><code>spmv_gf2_single_gpu_combine.patch</code></a>). On a single <strong>NVIDIA A100-SXM4-80GB</strong>, this cut <code>c133</code> <code>gkrylov</code> from ~23m to <strong>77.49 s</strong> and enabled factoring the previously unbroken 150-digit cofactor <code>(401# + 25) / 156470925075445</code> (<a href="https://factordb.com/index.php?id=1100000000004419006">FactorDB <code>1100000000004419006</code></a> &rarr; <code>FF</code>) into verified <code>30</code>-, <code>46</code>-, and <code>75</code>-digit primes in <strong>~3h 58m</strong> net active compute, with linear algebra reduced to <strong>~17.9m</strong> via GPU <code>gkrylov</code> + <code>lingen_b64</code> + patched single-GPU <code>gmksol</code> (<a href="https://github.com/hakancet27-dotcom/gnfs-gpu-lab/tree/main/benchmarks/a100-sm80-primorial401"><code>benchmarks/a100-sm80-primorial401/</code></a>).
       </p>
     </section>
+
+    <div tabindex="0" role="region" aria-labelledby="cap-p5" class="table-wrapper">
+      <table style="--col-2: 'Hardware'; --col-3: 'Net Compute'; --col-4: 'Factors'; --col-5: 'FactorDB'; --col-6: 'Key Result';">
+        <caption id="cap-p5">Table 3. Cross-Architecture FactorDB Discoveries &amp; Single-GPU <code>bwc-gpu</code> Results</caption>
+        <thead>
+          <tr><th>Target</th><th>Hardware</th><th class="num">Net Compute</th><th>Factors</th><th>FactorDB</th><th>Key Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><th><code>RSA-120</code> (c120)</th><td>RTX 5060 (<code>sm_120</code>)</td><td class="num">1,414 s (23m 34s)</td><td><code>2&times;p60</code></td><td>&mdash;</td><td><strong>2.38&times;</strong> vs CPU <code>las</code> (3,363 s); <code>SB=2</code> parity (+18.6% rel/s)</td></tr>
+          <tr><th><code>Conway 777</code> t77 (c115)</th><td>NVIDIA L4 (<code>sm_89</code>)</td><td class="num">1,189.81 s (19m 50s)</td><td><code>p47 &times; p68</code></td><td><a href="https://factordb.com/index.php?id=1100000004709961524"><code>1100000004709961524</code></a> (<strong>FF</strong>)</td><td><code>#if __CUDA_ARCH__ &gt;= 900</code> guard + <code>c130</code> 33,751.7 rel/s (21.4&times; CPU)</td></tr>
+          <tr><th><code>c130</code> Controlled Scan</th><td>A100-40GB (<code>sm_80</code>)</td><td class="num">2.07 s (117,456 rel)</td><td><code>q=750k..760k</code></td><td>&mdash;</td><td><strong>56,742.0 rel/s</strong> (+20.0% vs <code>SB=96</code>, 1.68&times; L4, 36.0&times; CPU)</td></tr>
+          <tr><th><code>331#/5 - 1</code> (c133)</th><td>A100-40GB (<code>sm_80</code>)</td><td class="num">5,335.4 s (88m 55s)</td><td><code>p35 &times; p99</code></td><td><a href="https://factordb.com/index.php?id=1100000000001535440"><code>1100000000001535440</code></a> (<strong>FF</strong>)</td><td>55.23M rel in ~8m32s; GPU <code>gkrylov</code> cut 23m &rarr; <strong>77.49 s</strong> (~18&times;)</td></tr>
+          <tr><th><code>(401#+25)/156470925075445</code> (c150)</th><td>A100-80GB (<code>sm_80</code>)</td><td class="num pos">~3h 58m (~14,304 s)</td><td><code>p30 &times; p46 &times; p75</code></td><td><a href="https://factordb.com/index.php?id=1100000000004419006"><code>1100000000004419006</code></a> (<strong>FF</strong>)</td><td>163.4M rel (~99m); 2.99M-row <code>bwc</code> <strong>~17.9m</strong> (<code>lingen_b64</code> + patched <code>gmksol</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <section id="reproduce" class="prose-col">
       <h2>9. Reproduce Locally or on Cloud CUDA</h2>
