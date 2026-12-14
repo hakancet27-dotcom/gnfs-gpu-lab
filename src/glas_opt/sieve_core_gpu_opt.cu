@@ -3891,8 +3891,15 @@ bool gpu_init(int logI, uint32_t max_J, tiny_table const & tt,
     CUDA_CHECK(cudaMemGetInfo(&mem_free, &mem_total));
     uint64_t const total_area = (uint64_t)max_J << logI;
     uint64_t const chunk_min = std::max<uint64_t>(SREG, I);
+    int chunk_cap_log2 = 31;
+    if (char const * e = getenv("GLAS_GPU_CHUNK_MAX")) {
+        int v = atoi(e);
+        if (v >= 16 && v <= 31)
+            chunk_cap_log2 = v;
+    }
+    uint64_t const chunk_cap = 1ull << chunk_cap_log2;
     uint64_t chunk = chunk_min;
-    while (chunk < total_area && chunk < (1ull << 31))
+    while (chunk < total_area && chunk < chunk_cap)
         chunk <<= 1;
     uint64_t const chunk_max = chunk;
     uint64_t const budget = mem_free * 8 / 10;
