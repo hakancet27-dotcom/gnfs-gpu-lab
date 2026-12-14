@@ -34,10 +34,27 @@ def sh(cmd, cwd=None, env=None, check=True):
     merged = os.environ.copy()
     if env:
         merged.update(env)
-    r = subprocess.run(cmd, shell=isinstance(cmd, str), cwd=cwd, env=merged, text=True)
-    if check and r.returncode != 0:
-        raise RuntimeError(f"Command failed (rc={r.returncode}): {cmd}")
-    return r
+    proc = subprocess.Popen(
+        cmd,
+        shell=isinstance(cmd, str),
+        cwd=cwd,
+        env=merged,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+        errors="replace",
+    )
+    tail = []
+    for line in proc.stdout:
+        print(line, end="", flush=True)
+        tail.append(line.rstrip("\r\n"))
+        if len(tail) > 40:
+            tail.pop(0)
+    rc = proc.wait()
+    if check and rc != 0:
+        raise RuntimeError(f"Command failed (rc={rc}): {cmd}\n--- output tail ---\n" + "\n".join(tail[-25:]))
+    return subprocess.CompletedProcess(cmd, rc)
 
 
 def run_cap(cmd, env=None, cwd=None, timeout=None):
@@ -51,8 +68,16 @@ def run_cap(cmd, env=None, cwd=None, timeout=None):
 
 def ensure_openmpi_and_deps():
     have_mpirun = shutil.which("mpirun") is not None
-    have_mpi_h = pathlib.Path("/usr/include/x86_64-linux-gnu/openmpi/mpi.h").exists() or pathlib.Path("/usr/include/mpi.h").exists()
-    if not (have_mpirun and have_mpi_h):
+    have_mpi_h = (
+        pathlib.Path("/usr/include/x86_64-linux-gnu/openmpi/mpi.h").exists()
+        or pathlib.Path("/usr/include/mpi.h").exists()
+    )
+    have_gmp_h = (
+        pathlib.Path("/usr/include/x86_64-linux-gnu/gmp.h").exists()
+        or pathlib.Path("/usr/include/gmp.h").exists()
+    )
+    have_hwloc_h = pathlib.Path("/usr/include/hwloc.h").exists()
+    if not (have_mpirun and have_mpi_h and have_gmp_h and have_hwloc_h):
         sh("apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "
            "build-essential cmake git python3 libgmp-dev libhwloc-dev libecm-dev libmpfr-dev perl bc openmpi-bin libopenmpi-dev")
 
@@ -158,6 +183,8 @@ def main():
         and (CADO_LA_BUILD / "linalg" / "bwc" / "gkrylov").exists()
         and (CADO_LA_BUILD / "linalg" / "bwc" / "gmksol").exists()
         and (CADO_LA_BUILD / "linalg" / "bwc" / "libbwclingenft_cuda.so").exists()
+        and any((CADO_LA_BUILD / "linalg" / "bwc").glob("libmatmul_common*"))
+        and any((CADO_LA_BUILD / "utils").glob("libutils*"))
     )
 
     ensure_openmpi_and_deps()
